@@ -1,0 +1,28 @@
+# Advisories OSV-Scanner (and the OpenSSF Scorecard "Vulnerabilities" check) may ignore, with reasons.
+# All of these are "unmaintained" notices for transitive dependencies; none has a fixed version, and
+# none is a known security bug. Review them when the dates pass or the upstream crates move on.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2024-0436"
+ignoreUntil = 2027-06-30
+reason = "paste (unmaintained) is a compile-time proc macro used by specta, the TypeScript bindings generator. No runtime code; specta pins it."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0371"
+ignoreUntil = 2027-06-30
+reason = "zbus_names (unmaintained) comes from keyring's Linux Secret Service backend (zbus). No fixed version; waiting for keyring/zbus to move."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0370"
+ignoreUntil = 2027-06-30
+reason = "zvariant (unmaintained) comes from keyring's Linux Secret Service backend (zbus). No fixed version; waiting for keyring/zbus to move."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0372"
+ignoreUntil = 2027-06-30
+reason = "zvariant_derive (unmaintained) comes from keyring's Linux Secret Service backend (zbus). No fixed version; waiting for keyring/zbus to move."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+ignoreUntil = 2027-06-30
+reason = "chrono (unmaintained) is only an optional dependency of serde_with listed in Cargo.lock; no L10nKit build compiles it (cargo tree -i chrono finds nothing)."

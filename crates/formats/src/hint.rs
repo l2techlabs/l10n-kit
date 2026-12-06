@@ -8,12 +8,15 @@ use crate::{extra_get, extra_set};
 use l10nkit_core::{RawValue, Value, src_hash};
 use serde_json::{Value as J, json};
 
-pub fn hash(name: &str, translate: bool, value: &Value, salt: &str) -> String {
+/// Fingerprint of what a cell was imported as. Not a security measure: it only tells whether the
+/// value changed since import. `context` is any other state the original text depends on (for
+/// example the iOS `needs_review` state); most formats pass `""`.
+pub fn hash(name: &str, translate: bool, value: &Value, context: &str) -> String {
     let v = serde_json::to_value(value).unwrap_or(J::Null);
     src_hash(&Value::Raw {
         raw: RawValue {
             format: "hint".into(),
-            data: json!([name, translate, salt, v]),
+            data: json!([name, translate, context, v]),
         },
     })
 }

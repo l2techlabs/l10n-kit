@@ -1,6 +1,8 @@
 [workspace]
 resolver = "3"
 members = ["crates/core", "crates/formats", "crates/ai", "apps/desktop/src-tauri"]
+# The cargo-fuzz targets build on their own with nightly (see fuzz/README.md).
+exclude = ["fuzz"]
 
 [workspace.package]
 version = "0.1.0"

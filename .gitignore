@@ -14,3 +14,9 @@ apps/desktop/src-tauri/gen/schemas
 .env*
 # Generated large fixtures
 fixtures/generated/
+
+# cargo-fuzz output
+fuzz/target/
+fuzz/corpus/
+fuzz/artifacts/
+fuzz/coverage/
