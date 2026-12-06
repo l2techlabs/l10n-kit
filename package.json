@@ -13,6 +13,7 @@
     "typecheck": "npm run typecheck -w apps/desktop",
     "test": "npm test -w apps/desktop",
     "check-version": "node scripts/check-version.mjs",
+    "release:prepare": "node scripts/prepare-release.mjs",
     "build:site": "tailwindcss -i docs/site.src.css -o docs/site.css --minify"
   },
   "devDependencies": {
