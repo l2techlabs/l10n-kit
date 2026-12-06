@@ -1359,6 +1359,31 @@ mod roundtrip {
         );
     }
 
+    /// Whether two exported sheets are the same. CSV compares bytes. XLSX compares the files inside
+    /// the zip: its headers record the OS that wrote it (Unix or DOS), so the bytes differ between
+    /// macOS/Linux and Windows while the workbook is identical.
+    fn same_sheet(a: &Path, b: &Path) -> bool {
+        let (Ok(x), Ok(y)) = (fs::read(a), fs::read(b)) else {
+            return false;
+        };
+        if a.extension().is_none_or(|e| e != "xlsx") {
+            return x == y;
+        }
+        fn entries(bytes: Vec<u8>) -> Option<Vec<(String, Vec<u8>)>> {
+            let mut z = zip::ZipArchive::new(std::io::Cursor::new(bytes)).ok()?;
+            (0..z.len())
+                .map(|i| {
+                    let mut f = z.by_index(i).ok()?;
+                    let mut data = Vec::new();
+                    std::io::Read::read_to_end(&mut f, &mut data).ok()?;
+                    Some((f.name().ok()?.to_string(), data))
+                })
+                .collect()
+        }
+        let (x, y) = (entries(x), entries(y));
+        x.is_some() && x == y
+    }
+
     /// The spreadsheet fixtures are what the exporter writes for the Android fixture, so the round
     /// trip below can compare bytes. `L10NKIT_UPDATE_FIXTURES=1` rewrites them.
     #[test]
@@ -1378,7 +1403,7 @@ mod roundtrip {
                 fs::write(dir.join(name), &bytes).unwrap();
             }
             assert!(
-                fs::read(dir.join(name)).ok() == Some(bytes),
+                same_sheet(&dir.join(name), &out.join(name)),
                 "fixtures/sheet/{name} is stale: run with L10NKIT_UPDATE_FIXTURES=1"
             );
         }
@@ -1396,7 +1421,7 @@ mod roundtrip {
         assert!(preview.warnings.is_empty(), "{:?}", preview.warnings);
         let out = tmp.path().join("out");
         export_as(&p, Platform::Sheet, &out, SheetFormat::Xlsx);
-        assert!(fs::read(out.join("strings.xlsx")).unwrap() == fs::read(&xlsx).unwrap());
+        assert!(same_sheet(&out.join("strings.xlsx"), &xlsx));
         export_as(&p, Platform::Sheet, &out, SheetFormat::Csv);
         for file in ["strings.xlsx", "strings.csv"] {
             let pending = parse_import(Platform::Sheet, &out.join(file), "en").unwrap();
