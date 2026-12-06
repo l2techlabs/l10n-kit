@@ -1,0 +1,27 @@
+﻿namespace,key,plural,description,en,ar,fr,pt-BR,zh-Hans
+strings,app_name,,,L10nKit Demo,,,,
+strings,greeting,,Greeting on the home screen,"Hello, {arg1}!",مرحبًا، {arg1}!,"Bonjour, {arg1} !","Olá, {arg1}!",你好，{arg1}！
+strings,share_message,,,{arg1} shared {arg2},,{arg2} partagé par {arg1},{arg1} compartilhou {arg2},{arg1} 分享了 {arg2}
+strings,price_label,,,Price: {arg1},,Prix : {arg1},Preço: {arg1},
+strings,progress,,,{arg1}% complete,,{arg1} % terminé,,
+strings,discount,,,Save 50% today,,Économisez 50 % aujourd’hui,,
+strings,quote,,,"Don't say ""never""",,"Ne dites pas ""jamais""",,
+strings,handle,,,'@username,,,,
+strings,multiline,,,"First line
+Second line",,"Première ligne
+Deuxième ligne",,
+strings,terms,,,Terms & Conditions <v2>,,,,
+strings,cdata,,,<b>Bold</b> text,,,,
+strings,styled,,,Welcome to <b>L10nKit</b>!,,Bienvenue dans <b>L10nKit</b> !,,
+strings,welcome_user,,,"Welcome, <xliff:g id=""user"" example=""Bob"">{arg1}</xliff:g>!",,"Bienvenue, <xliff:g id=""user"" example=""Bob"">{arg1}</xliff:g> !",,
+strings,padded,,,  padded  ,,,,
+strings,braces,,,Use {{curly}} braces,,,,
+strings,emoji,,,Party time 🎉,وقت الحفلة 🎉,C'est la fête 🎉,,
+strings,url,,,100% -- see %s,,,,
+strings,files_count,zero,Number of files in a folder,,لا ملفات,,,
+strings,files_count,one,Number of files in a folder,{count} file,ملف واحد,{count} fichier,{count} arquivo,
+strings,files_count,two,Number of files in a folder,,ملفان,,,
+strings,files_count,few,Number of files in a folder,,{count} ملفات,,,
+strings,files_count,many,Number of files in a folder,,{count} ملفًا,{count} de fichiers,{count} de arquivos,
+strings,files_count,other,Number of files in a folder,{count} files,{count} ملف,{count} fichiers,{count} arquivos,{count} 个文件
+strings,planets,,,,,,,

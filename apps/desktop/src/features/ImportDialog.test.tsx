@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import type { Platform, ProjectInfo_Serialize } from '@/bindings'
 import { setBackend, type Commands } from '@/lib/api'
@@ -42,4 +42,34 @@ test('downloads a template for the chosen platform and offers to import it', asy
   // Switching platform hides the other platform's result.
   fireEvent.change(screen.getByLabelText('Platform'), { target: { value: 'ios' } })
   expect(screen.queryByText('Template saved')).toBeNull()
+})
+
+test('a spreadsheet is picked as a file, filtered to spreadsheet types', async () => {
+  const pickFolder = vi.fn(async () => '/never')
+  const pickFile = vi.fn(async () => '/Users/me/Downloads/strings.xlsx')
+  const importPreview = vi.fn(async (platform: Platform) => ({
+    platform,
+    files: 1,
+    source_locale: 'en',
+    new_locales: [],
+    namespaces: [{ file: 'strings', namespace: 'New', new_namespace: false, keys: 4, new_keys: 4, new_values: 6, changed_values: 0, unchanged_values: 0 }],
+    warnings: [],
+  }))
+  setBackend({
+    commands: { importFolders: async () => [['sheet', '/Users/me/old.csv']], importPreview } as unknown as Commands,
+    listen: () => () => {},
+    pickFolder,
+    pickFile,
+  })
+  render(<ImportDialog open onOpenChange={() => {}} project={project} preset={null} />)
+  fireEvent.change(screen.getByLabelText('Platform'), { target: { value: 'sheet' } })
+  // The last file for this project is remembered.
+  await waitFor(() => expect((screen.getByLabelText('File') as HTMLInputElement).value).toBe('/Users/me/old.csv'))
+  fireEvent.click(screen.getByRole('button', { name: /Browse/ }))
+  await waitFor(() => expect((screen.getByLabelText('File') as HTMLInputElement).value).toBe('/Users/me/Downloads/strings.xlsx'))
+  expect(pickFile).toHaveBeenCalledWith('Choose the spreadsheet', ['csv', 'xlsx', 'xls', 'ods'], '/Users/me/old.csv')
+  expect(pickFolder).not.toHaveBeenCalled()
+  fireEvent.click(screen.getByRole('button', { name: 'Preview' }))
+  expect(await screen.findByText(/1 file read from Spreadsheet/)).toBeTruthy()
+  expect(importPreview).toHaveBeenCalledWith('sheet', '/Users/me/Downloads/strings.xlsx', null)
 })

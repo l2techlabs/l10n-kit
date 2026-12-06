@@ -62,8 +62,23 @@ fn warn(namespace: &str, key: Option<&str>, kind: &str, message: String) -> Warn
     }
 }
 
-/// Reads candidate files of a platform under `root` (recursively, skipping build and dependency folders).
+/// Reads candidate files of a platform under `root` (recursively, skipping build and dependency
+/// folders). `root` may also be a single file (the spreadsheet the user picked).
 pub fn read_folder(platform: Platform, root: &Path) -> Result<Vec<formats::InFile>, String> {
+    if root.is_file() {
+        let name = root
+            .file_name()
+            .map(|n| n.to_string_lossy().to_string())
+            .unwrap_or_default();
+        let len = fs::metadata(root).map(|m| m.len()).unwrap_or(0);
+        if !formats::is_candidate(platform, &name) || len > MAX_FILE_BYTES {
+            return Ok(Vec::new());
+        }
+        return Ok(vec![formats::InFile {
+            bytes: fs::read(root).map_err(|e| format!("{}: {e}", root.display()))?,
+            path: name,
+        }]);
+    }
     let mut out = Vec::new();
     let mut stack = vec![(root.to_path_buf(), 0usize)];
     while let Some((dir, depth)) = stack.pop() {
@@ -147,10 +162,14 @@ pub fn parse_import(
 ) -> Result<PendingImport, String> {
     let files = read_folder(platform, folder)?;
     if files.is_empty() {
-        return Err(format!(
-            "No {} string files were found in that folder.",
-            platform_label(platform)
-        ));
+        return Err(if platform == Platform::Sheet {
+            "Choose a spreadsheet file: .csv, .xlsx, .xls or .ods.".to_string()
+        } else {
+            format!(
+                "No {} string files were found in that folder.",
+                platform_label(platform)
+            )
+        });
     }
     let opts = formats::ImportOptions {
         source_locale: Some(source_locale.to_string()),
@@ -178,6 +197,8 @@ pub fn platform_label(p: Platform) -> &'static str {
         Platform::Kmp => "Kotlin Multiplatform",
         Platform::Flutter => "Flutter",
         Platform::Json => "JSON",
+        Platform::Web => "Web (i18next)",
+        Platform::Sheet => "Spreadsheet (CSV/Excel)",
     }
 }
 
@@ -238,6 +259,10 @@ pub fn plan_import(
     let q = |x: rusqlite::Error| x.to_string();
     let platform = imp.platform;
     let plat = platform.as_str().to_string();
+    // The spreadsheet is a hand-off, not an app platform: it records no file names or layout,
+    // never changes a key's platform scope, translate flag or placeholder table.
+    let sheet = !platform.is_app();
+    let mut warnings = imp.warnings.clone();
     let mut edits = Vec::new();
     let src = match p.source_locale().map_err(e)? {
         Some(s) => s,
@@ -295,8 +320,10 @@ pub fn plan_import(
         };
         let before = ns_body.clone();
         ns_body.del = false;
-        ns_body.files.insert(plat.clone(), cat.namespace.clone());
-        if let Some(extra) = &cat.extra {
+        if !sheet {
+            ns_body.files.insert(plat.clone(), cat.namespace.clone());
+        }
+        if let Some(extra) = cat.extra.as_ref().filter(|_| !sheet) {
             let mut m = match ns_body.extra.take() {
                 Some(Json::Object(m)) => m,
                 _ => Map::new(),
@@ -380,16 +407,22 @@ pub fn plan_import(
             if entry.desc.is_some() {
                 key.desc = entry.desc.clone();
             }
-            key.placeholders = merge_placeholders(&key.placeholders, &entry.placeholders, platform);
+            if !sheet || key.placeholders.is_empty() {
+                key.placeholders =
+                    merge_placeholders(&key.placeholders, &entry.placeholders, platform);
+            }
             if let Some(list) = key.platforms.as_mut()
                 && !list.contains(&plat)
+                && !sheet
             {
                 list.push(plat.clone());
             }
             if let Some(n) = entry.names.get(&platform) {
                 key.names.insert(plat.clone(), n.clone());
             }
-            key.translate = entry.translate;
+            if !sheet {
+                key.translate = entry.translate;
+            }
             key.extra = merge_extra(key.extra.take(), entry.extra.clone());
             if is_new {
                 pv.new_keys += 1;
@@ -397,7 +430,38 @@ pub fn plan_import(
             if is_new || key != before {
                 edits.push(Edit::Key(key.clone()));
             }
-            let source_value = entry.values.get(&src).map(|c| c.value.clone()).or_else(|| {
+            // A sheet's plurals always say `count`; keep the argument the key already selects by.
+            let mut values = entry.values.clone();
+            let existing_arg = existing_cells.filter(|_| sheet).and_then(|cells| {
+                cells.values().find_map(|c| match &c.value {
+                    Some(Value::Plural { arg, .. }) => Some(arg.clone()),
+                    _ => None,
+                })
+            });
+            if let Some(keep) = &existing_arg {
+                for c in values.values_mut() {
+                    if let Value::Plural { arg, .. } = &mut c.value {
+                        arg.clone_from(keep);
+                    }
+                }
+            }
+            // An empty sheet cell is no value, also for one plural form: forms the sheet leaves
+            // empty keep what the project has.
+            if sheet {
+                for (loc, c) in values.iter_mut() {
+                    let old = existing_cells
+                        .and_then(|cells| cells.get(loc))
+                        .and_then(|o| o.value.as_ref());
+                    if let (Value::Plural { plural, .. }, Some(Value::Plural { plural: had, .. })) =
+                        (&mut c.value, old)
+                    {
+                        for (form, text) in had {
+                            plural.entry(form.clone()).or_insert_with(|| text.clone());
+                        }
+                    }
+                }
+            }
+            let source_value = values.get(&src).map(|c| c.value.clone()).or_else(|| {
                 existing_cells
                     .and_then(|c| c.get(&src))
                     .and_then(|c| c.value.clone())
@@ -406,7 +470,18 @@ pub fn plan_import(
                 .as_ref()
                 .filter(|v| !v.is_empty())
                 .map(src_hash);
-            for (loc, cell) in &entry.values {
+            for (loc, cell) in &values {
+                if sheet && !key.translate && *loc != src {
+                    warnings.push(WarningDto {
+                        namespace: cat.namespace.clone(),
+                        key: Some(entry.name.clone()),
+                        locale: Some(loc.clone()),
+                        kind: "skipped".into(),
+                        message: "the key is marked \"do not translate\"; translation ignored"
+                            .into(),
+                    });
+                    continue;
+                }
                 let old = existing_cells.and_then(|c| c.get(loc));
                 let old_value = old.and_then(|c| c.value.clone()).filter(|v| !v.is_empty());
                 let extra = merge_extra(old.and_then(|c| c.extra.clone()), cell.extra.clone());
@@ -453,7 +528,7 @@ pub fn plan_import(
         source_locale: src,
         new_locales,
         namespaces: previews,
-        warnings: imp.warnings.clone(),
+        warnings,
     };
     Ok((edits, preview))
 }
@@ -475,13 +550,33 @@ pub struct PlatformExport {
     pub include_ai_draft: bool,
 }
 
+/// The file a spreadsheet export writes.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize, Type)]
+#[serde(rename_all = "lowercase")]
+pub enum SheetFormat {
+    Csv,
+    #[default]
+    Xlsx,
+}
+
+impl From<SheetFormat> for formats::SheetFormat {
+    fn from(f: SheetFormat) -> Self {
+        match f {
+            SheetFormat::Csv => formats::SheetFormat::Csv,
+            SheetFormat::Xlsx => formats::SheetFormat::Xlsx,
+        }
+    }
+}
+
 #[derive(Clone, Debug, Serialize, Deserialize, Type)]
 pub struct ExportRequest {
     pub platforms: Vec<PlatformExport>,
     /// Empty means all project locales. The source locale is always written.
     pub locales: Vec<String>,
+    /// JSON and Web layout.
     pub json_nested: bool,
     pub json_indent: u8,
+    pub sheet_format: SheetFormat,
 }
 
 #[derive(Clone, Debug, Serialize, Type)]
@@ -512,7 +607,8 @@ pub struct ExportPreview {
     pub platforms: Vec<PlatformPreview>,
 }
 
-/// Default file stem for a namespace on a platform.
+/// Default file stem for a namespace on a platform (the sheet's `namespace` column is always the
+/// namespace's name).
 fn default_stem(platform: Platform, ns: &NamespaceInfo, single: bool) -> String {
     if !single {
         return ns.name.clone();
@@ -522,6 +618,8 @@ fn default_stem(platform: Platform, ns: &NamespaceInfo, single: bool) -> String 
         Platform::Android | Platform::Kmp => "strings".into(),
         Platform::Flutter => "app".into(),
         Platform::Json => formats::JSON_DEFAULT_NAMESPACE.into(),
+        Platform::Web => formats::WEB_DEFAULT_NAMESPACE.into(),
+        Platform::Sheet => ns.name.clone(),
     }
 }
 
@@ -539,10 +637,13 @@ pub fn build_catalogs(
     let single = namespaces.len() == 1;
     let mut warnings = Vec::new();
     let mut catalogs = Vec::new();
+    // The sheet hands every key to translators under its own name, whatever its platform scope.
+    let sheet = !platform.is_app();
     for ns in &namespaces {
         let stem = ns
             .files
             .get(plat)
+            .filter(|_| !sheet)
             .cloned()
             .unwrap_or_else(|| default_stem(platform, ns, single));
         let body: Option<NsBody> = conn
@@ -553,7 +654,8 @@ pub fn build_catalogs(
             .and_then(|b| serde_json::from_str(&b).ok());
         let extra = body
             .and_then(|b| b.extra)
-            .and_then(|x| x.get(plat).cloned());
+            .and_then(|x| x.get(plat).cloned())
+            .filter(|_| !sheet);
         let keys = query::namespace_snapshot(conn, &ns.id).map_err(q)?;
         // Duplicate names (concurrent rename + create): export the smaller id, skip the other.
         let mut by_name: BTreeMap<&str, &str> = BTreeMap::new();
@@ -567,10 +669,11 @@ pub fn build_catalogs(
         }
         let mut entries = Vec::new();
         for k in &keys {
-            if k.key
-                .platforms
-                .as_ref()
-                .is_some_and(|ps| !ps.iter().any(|p| p == plat))
+            if !sheet
+                && k.key
+                    .platforms
+                    .as_ref()
+                    .is_some_and(|ps| !ps.iter().any(|p| p == plat))
             {
                 continue;
             }
@@ -618,6 +721,7 @@ pub fn build_catalogs(
                     .names
                     .iter()
                     .filter_map(|(p, n)| Some((Platform::parse(p)?, n.clone())))
+                    .filter(|_| !sheet)
                     .collect(),
             });
         }
@@ -650,10 +754,12 @@ pub struct PlannedExport {
     pub files: Vec<formats::OutFile>,
 }
 
+/// Plans one platform's export. `title` names the worksheet of an XLSX export (the project name).
 pub fn plan_export(
     conn: &Connection,
     req: &ExportRequest,
     pe: &PlatformExport,
+    title: &str,
 ) -> Result<PlannedExport, String> {
     let q = |x: rusqlite::Error| x.to_string();
     let src = query::source_locale(conn)
@@ -682,6 +788,10 @@ pub fn plan_export(
         json: formats::JsonOptions {
             nested: req.json_nested,
             indent: req.json_indent,
+        },
+        sheet: formats::SheetOptions {
+            format: req.sheet_format.into(),
+            title: title.to_string(),
         },
     };
     let result = formats::export(pe.platform, &catalogs, &opts);
@@ -713,11 +823,17 @@ pub fn plan_export(
     // Keys in the destination that the project does not know.
     let mut unknown_keys = Vec::new();
     if dest.is_dir() {
-        let existing = read_folder(pe.platform, &dest).unwrap_or_default();
-        let written: BTreeSet<&str> = files.iter().map(|f| f.path.as_str()).collect();
-        let existing: Vec<formats::InFile> = existing
-            .into_iter()
-            .filter(|f| written.contains(f.path.as_str()))
+        // Only the files this export replaces matter.
+        let existing: Vec<formats::InFile> = files
+            .iter()
+            .filter_map(|f| {
+                let target = dest.join(safe_relative(&f.path)?);
+                let small = fs::metadata(&target).ok()?.len() <= MAX_FILE_BYTES;
+                Some(formats::InFile {
+                    path: f.path.clone(),
+                    bytes: fs::read(&target).ok().filter(|_| small)?,
+                })
+            })
             .collect();
         if !existing.is_empty() {
             let opts = formats::ImportOptions {
@@ -816,6 +932,17 @@ fn template_location(platform: Platform) -> (&'static str, &'static str) {
         Platform::Json => (
             "the folder that contains <locale>.json files (or <locale>/<namespace>.json for several namespaces)",
             "One file per language. Nested objects become dotted key names; plurals are ICU strings.",
+        ),
+        Platform::Web => (
+            "your i18next locales folder, for example public/locales",
+            "One folder per language holding translation.json (i18next's default namespace); more namespaces are more files.\n\
+             Placeholders are {{name}}; a plural is a set of keys selected by count: items_one, items_other (and _zero, _two, _few, _many where the language needs them).",
+        ),
+        Platform::Sheet => (
+            "anywhere: the spreadsheet is for translators, your app does not load it",
+            "strings.xlsx and strings.csv hold the same sheet: one row per key, one column per language (source first).\n\
+             A plural has one row per form, named in the plural column (zero, one, two, few, many, other).\n\
+             Placeholders are {name}. An empty cell is no translation: importing never deletes anything.",
         ),
     }
 }
@@ -931,9 +1058,10 @@ pub fn template_files(platform: Platform, source: &str) -> Result<Vec<formats::O
     ];
     let namespace = match platform {
         Platform::Ios => "Localizable",
-        Platform::Android | Platform::Kmp => "strings",
+        Platform::Android | Platform::Kmp | Platform::Sheet => "strings",
         Platform::Flutter => "app",
         Platform::Json => formats::JSON_DEFAULT_NAMESPACE,
+        Platform::Web => formats::WEB_DEFAULT_NAMESPACE,
     };
     let mut locales = vec![source.to_string(), target.to_string()];
     locales.sort();
@@ -944,15 +1072,27 @@ pub fn template_files(platform: Platform, source: &str) -> Result<Vec<formats::O
         entries,
         extra: None,
     };
-    let opts = formats::ExportOptions {
+    let mut opts = formats::ExportOptions {
         source_locale: source.into(),
         locales,
         json: formats::JsonOptions {
             nested: true,
             indent: 2,
         },
+        sheet: formats::SheetOptions {
+            format: formats::SheetFormat::Xlsx,
+            title: "Strings".into(),
+        },
     };
-    let result = formats::export(platform, &[catalog], &opts);
+    let catalogs = [catalog];
+    let mut result = formats::export(platform, &catalogs, &opts);
+    if platform == Platform::Sheet {
+        // The same sheet as CSV, for tools other than Excel.
+        opts.sheet.format = formats::SheetFormat::Csv;
+        result
+            .files
+            .extend(formats::export(platform, &catalogs, &opts).files);
+    }
     if result.files.is_empty() {
         return Err("Could not build the template.".into());
     }
@@ -962,12 +1102,17 @@ pub fn template_files(platform: Platform, source: &str) -> Result<Vec<formats::O
          These files show the format L10nKit imports for {label}.\n\n\
          Where the files go in your project: {where_}.\n\
          {layout}\n\n\
-         To import: Import > {label} > choose this folder (the one that contains this README).\n\
+         To import: Import > {label} > {choose}.\n\
          Source language: {source}. Example translation: {target}.\n\n\
          The samples show a plain string (home.title), a placeholder (home.greeting), a plural\n\
          (cart.items_count) and a string that is never translated (app.name). Key names follow\n\
          each platform's rules, so they may look different from the names above.\n\nFiles:\n",
         label = platform_label(platform),
+        choose = if platform == Platform::Sheet {
+            "choose strings.xlsx or strings.csv"
+        } else {
+            "choose this folder (the one that contains this README)"
+        },
     );
     for f in &result.files {
         readme.push_str(&format!("  {}\n", f.path));
@@ -1036,6 +1181,10 @@ mod roundtrip {
             Platform::Kmp => f.join("kmp/composeApp/src/commonMain/composeResources"),
             Platform::Flutter => f.join("flutter/lib/l10n"),
             Platform::Json => f.join("json/nested/locales"),
+            Platform::Web => f.join("web/public/locales"),
+            // A spreadsheet is picked as a file. Written by the exporter (see
+            // `sheet_fixtures_match_the_exporter`).
+            Platform::Sheet => f.join("sheet/strings.csv"),
         }
     }
 
@@ -1045,8 +1194,12 @@ mod roundtrip {
     }
 
     fn import(p: &mut Project, platform: Platform) -> ImportPreview {
+        import_from(p, platform, &fixture_root(platform))
+    }
+
+    fn import_from(p: &mut Project, platform: Platform, root: &Path) -> ImportPreview {
         let src = p.source_locale().unwrap().unwrap_or_else(|| "en".into());
-        let pending = parse_import(platform, &fixture_root(platform), &src).unwrap();
+        let pending = parse_import(platform, root, &src).unwrap();
         let (edits, preview) = plan_import(p, p.conn(), &pending).unwrap();
         p.apply(edits).unwrap();
         p.flush().unwrap();
@@ -1062,18 +1215,28 @@ mod roundtrip {
     }
 
     fn export(p: &Project, platform: Platform, dest: &Path) -> PlatformPreview {
+        export_as(p, platform, dest, SheetFormat::Csv)
+    }
+
+    fn export_as(
+        p: &Project,
+        platform: Platform,
+        dest: &Path,
+        sheet_format: SheetFormat,
+    ) -> PlatformPreview {
         let req = ExportRequest {
             platforms: vec![],
             locales: vec![],
             json_nested: true,
             json_indent: 2,
+            sheet_format,
         };
         let pe = PlatformExport {
             platform,
             destination: dest.to_string_lossy().to_string(),
             include_ai_draft: true,
         };
-        let plan = plan_export(p.conn(), &req, &pe).unwrap();
+        let plan = plan_export(p.conn(), &req, &pe, "Demo").unwrap();
         write_files(dest, &plan.files).unwrap();
         plan.preview
     }
@@ -1123,27 +1286,38 @@ mod roundtrip {
                 let tmp = tempfile::tempdir().unwrap();
                 let (dir, files) = write_template(platform, tmp.path(), source).unwrap();
                 assert!(files.contains(&"README.txt".to_string()));
-                let pending = parse_import(platform, &dir, source).unwrap();
-                assert!(
-                    pending.warnings.is_empty(),
-                    "{platform:?} {source}: {:?}",
-                    pending.warnings
-                );
-                assert_eq!(pending.catalogs.len(), 1, "{platform:?}");
-                let cat = &pending.catalogs[0];
-                assert_eq!(cat.entries.len(), 4, "{platform:?}");
-                assert_eq!(cat.locales.len(), 2, "{platform:?}");
-                assert!(
-                    cat.entries.iter().any(|e| e
-                        .values
-                        .values()
-                        .any(|c| matches!(c.value, Value::Plural { .. }))),
-                    "{platform:?}: plural lost"
-                );
-                let mut p = new_project(tmp.path());
-                let (edits, preview) = plan_import(&p, p.conn(), &pending).unwrap();
-                assert_eq!(preview.namespaces[0].new_keys, 4);
-                p.apply(edits).unwrap();
+                // A spreadsheet template holds the same sheet twice; each file imports alone.
+                let picks = if platform == Platform::Sheet {
+                    assert_eq!(files.len(), 3, "{files:?}");
+                    vec![dir.join("strings.csv"), dir.join("strings.xlsx")]
+                } else {
+                    vec![dir.clone()]
+                };
+                for pick in picks {
+                    let pending = parse_import(platform, &pick, source).unwrap();
+                    assert!(
+                        pending.warnings.is_empty(),
+                        "{platform:?} {source}: {:?}",
+                        pending.warnings
+                    );
+                    assert_eq!(pending.catalogs.len(), 1, "{platform:?}");
+                    let cat = &pending.catalogs[0];
+                    assert_eq!(cat.entries.len(), 4, "{platform:?}");
+                    assert_eq!(cat.locales.len(), 2, "{platform:?}");
+                    assert!(
+                        cat.entries.iter().any(|e| e
+                            .values
+                            .values()
+                            .any(|c| matches!(c.value, Value::Plural { .. }))),
+                        "{platform:?}: plural lost"
+                    );
+                    let home = tmp
+                        .path()
+                        .join(format!("project-{}", pick.display().to_string().len()));
+                    let p = new_project(&home);
+                    let (_, preview) = plan_import(&p, p.conn(), &pending).unwrap();
+                    assert_eq!(preview.namespaces[0].new_keys, 4);
+                }
                 // A second template does not overwrite the first.
                 let (again, _) = write_template(platform, tmp.path(), source).unwrap();
                 assert_ne!(again, dir);
@@ -1170,17 +1344,132 @@ mod roundtrip {
             locales: vec![],
             json_nested: true,
             json_indent: 2,
+            sheet_format: SheetFormat::Xlsx,
         };
         let pe = PlatformExport {
             platform: Platform::Flutter,
             destination: dest.to_string_lossy().to_string(),
             include_ai_draft: true,
         };
-        let plan = plan_export(p.conn(), &req, &pe).unwrap();
+        let plan = plan_export(p.conn(), &req, &pe, "Demo").unwrap();
         assert_eq!(plan.preview.unknown_keys.len(), 1);
         assert_eq!(
             plan.preview.unknown_keys[0].keys,
             vec!["strangerKey".to_string()]
         );
+    }
+
+    /// The spreadsheet fixtures are what the exporter writes for the Android fixture, so the round
+    /// trip below can compare bytes. `L10NKIT_UPDATE_FIXTURES=1` rewrites them.
+    #[test]
+    fn sheet_fixtures_match_the_exporter() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut p = new_project(tmp.path());
+        import(&mut p, Platform::Android);
+        let dir = fixtures().join("sheet");
+        for format in [SheetFormat::Csv, SheetFormat::Xlsx] {
+            let out = tmp.path().join(format!("{format:?}"));
+            let pv = export_as(&p, Platform::Sheet, &out, format);
+            assert_eq!(pv.files.len(), 1);
+            let name = &pv.files[0].path;
+            let bytes = fs::read(out.join(name)).unwrap();
+            if std::env::var_os("L10NKIT_UPDATE_FIXTURES").is_some() {
+                fs::create_dir_all(&dir).unwrap();
+                fs::write(dir.join(name), &bytes).unwrap();
+            }
+            assert!(
+                fs::read(dir.join(name)).ok() == Some(bytes),
+                "fixtures/sheet/{name} is stale: run with L10NKIT_UPDATE_FIXTURES=1"
+            );
+        }
+    }
+
+    /// Import the Excel fixture, export it as Excel again (byte-identical), and as CSV; importing
+    /// either export changes nothing.
+    #[test]
+    fn sheet_xlsx_round_trip() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut p = new_project(tmp.path());
+        let xlsx = fixtures().join("sheet/strings.xlsx");
+        let preview = import_from(&mut p, Platform::Sheet, &xlsx);
+        assert!(preview.namespaces[0].keys > 0);
+        assert!(preview.warnings.is_empty(), "{:?}", preview.warnings);
+        let out = tmp.path().join("out");
+        export_as(&p, Platform::Sheet, &out, SheetFormat::Xlsx);
+        assert!(fs::read(out.join("strings.xlsx")).unwrap() == fs::read(&xlsx).unwrap());
+        export_as(&p, Platform::Sheet, &out, SheetFormat::Csv);
+        for file in ["strings.xlsx", "strings.csv"] {
+            let pending = parse_import(Platform::Sheet, &out.join(file), "en").unwrap();
+            let (edits, _) = plan_import(&p, p.conn(), &pending).unwrap();
+            assert!(edits.is_empty(), "{file}: {:?}", edits.first());
+        }
+    }
+
+    /// A sheet never changes what belongs to the key: its plural argument, its placeholder table,
+    /// its translate flag, its platform scope. Translations of a "do not translate" key are ignored.
+    #[test]
+    fn sheet_import_keeps_key_settings() {
+        let tmp = tempfile::tempdir().unwrap();
+        let mut p = new_project(tmp.path());
+        import(&mut p, Platform::Web);
+        let ns = query::namespaces(p.conn()).unwrap()[0].id.clone();
+        let snap = query::namespace_snapshot(p.conn(), &ns).unwrap();
+        let find = |name: &str| snap.iter().find(|k| k.key.name == name).unwrap().clone();
+        let mut title = find("app.title").key;
+        title.translate = false;
+        title.platforms = Some(vec!["web".into()]);
+        let items = find("cart.items");
+        let renamed = |v: &Value| match v {
+            Value::Plural { plural, .. } => Value::Plural {
+                plural: plural
+                    .iter()
+                    .map(|(k, s)| (k.clone(), s.replace("{count}", "{n}")))
+                    .collect(),
+                arg: "n".into(),
+            },
+            other => other.clone(),
+        };
+        let mut edits = vec![Edit::Key(title)];
+        for (loc, c) in &items.cells {
+            edits.push(Edit::Cell(CellBody {
+                key: items.key.key.clone(),
+                loc: loc.clone(),
+                value: c.value.as_ref().map(renamed),
+                status: Status::Translated,
+                src: None,
+                extra: None,
+            }));
+        }
+        p.apply(edits).unwrap();
+        let sheet = tmp.path().join("in.csv");
+        fs::write(
+            &sheet,
+            "namespace,key,plural,en,pl\n\
+             translation,app.title,,L10nKit Demo,Zmieniony tytuł\n\
+             translation,cart.items,one,{n} item,{n} produkt\n\
+             translation,cart.items,other,{n} items,{n} rzeczy\n",
+        )
+        .unwrap();
+        let pending = parse_import(Platform::Sheet, &sheet, "en").unwrap();
+        let (edits, preview) = plan_import(&p, p.conn(), &pending).unwrap();
+        assert!(
+            preview
+                .warnings
+                .iter()
+                .any(|w| w.key.as_deref() == Some("app.title") && w.locale.as_deref() == Some("pl")),
+            "{:?}",
+            preview.warnings
+        );
+        // Only the changed Polish `other` form is an edit; the key itself is untouched.
+        assert_eq!(edits.len(), 1, "{edits:?}");
+        let Edit::Cell(c) = &edits[0] else {
+            panic!("{:?}", edits[0])
+        };
+        assert_eq!(c.loc, "pl");
+        assert!(
+            matches!(&c.value, Some(Value::Plural { arg, plural }) if arg == "n" && plural["other"] == "{n} rzeczy")
+        );
+        // The source cell is unchanged, so the edited translation is current, not outdated.
+        assert!(c.src.is_some());
     }
 }

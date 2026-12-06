@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react'
-import { CheckCircle2, Download, FolderOpen } from 'lucide-react'
+import { CheckCircle2, Download, FileSpreadsheet, FolderOpen } from 'lucide-react'
 import type { ImportPreview_Serialize, Platform, ProjectInfo_Serialize, TemplateResult } from '@/bindings'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogBody, DialogContent, DialogFooter } from '@/components/ui/dialog'
 import { Field, Input, NativeSelect } from '@/components/ui/input'
-import { api, pickFolder } from '@/lib/api'
-import { PLATFORMS, PLATFORM_FOLDER_HINT, PLATFORM_LABEL, errorMessage } from '@/lib/utils'
+import { api, pickFile, pickFolder } from '@/lib/api'
+import { PLATFORMS, PLATFORM_FOLDER_HINT, PLATFORM_LABEL, SHEET_EXTENSIONS, errorMessage } from '@/lib/utils'
 import { ErrorText, Warnings } from './Feedback'
 
 type Props = {
@@ -35,6 +35,8 @@ function ImportFlow({ project, preset, onOpenChange }: Props) {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [template, setTemplate] = useState<(TemplateResult & { platform: Platform }) | null>(null)
+  // A spreadsheet is one file; every other platform is read from a folder.
+  const isFile = platform === 'sheet'
   const folder = folders[platform] ?? ''
   const needsSource = !project.source_locale
 
@@ -46,7 +48,9 @@ function ImportFlow({ project, preset, onOpenChange }: Props) {
   }, [])
 
   const browse = async () => {
-    const picked = await pickFolder(`Choose the ${PLATFORM_LABEL[platform]} folder`, folder || undefined)
+    const picked = isFile
+      ? await pickFile('Choose the spreadsheet', SHEET_EXTENSIONS, folder || undefined)
+      : await pickFolder(`Choose the ${PLATFORM_LABEL[platform]} folder`, folder || undefined)
     if (picked) setFolders((f) => ({ ...f, [platform]: picked }))
   }
 
@@ -191,17 +195,17 @@ function ImportFlow({ project, preset, onOpenChange }: Props) {
             ))}
           </NativeSelect>
         </Field>
-        <Field label="Folder" htmlFor="imp-folder" hint={PLATFORM_FOLDER_HINT[platform]}>
+        <Field label={isFile ? 'File' : 'Folder'} htmlFor="imp-folder" hint={PLATFORM_FOLDER_HINT[platform]}>
           <div className="flex gap-2">
             <Input
               id="imp-folder"
               value={folder}
               onChange={(e) => setFolders((f) => ({ ...f, [platform]: e.target.value }))}
-              placeholder="/path/to/folder"
+              placeholder={isFile ? '/path/to/strings.xlsx' : '/path/to/folder'}
               className="font-mono text-[12px]"
             />
             <Button variant="outline" onClick={browse}>
-              <FolderOpen /> Browse…
+              {isFile ? <FileSpreadsheet /> : <FolderOpen />} Browse…
             </Button>
           </div>
         </Field>
@@ -209,7 +213,8 @@ function ImportFlow({ project, preset, onOpenChange }: Props) {
           platform={platform}
           template={template?.platform === platform ? template : null}
           onDownload={downloadTemplate}
-          onUse={(f) => setFolders((x) => ({ ...x, [platform]: f }))}
+          // The spreadsheet template holds strings.xlsx and strings.csv: import the Excel one.
+          onUse={(f) => setFolders((x) => ({ ...x, [platform]: isFile ? `${f}/strings.xlsx` : f }))}
         />
         {needsSource && (
           <Field label="Source locale of these files" htmlFor="imp-src" hint="The language the strings were written in, for example en or pt-BR.">

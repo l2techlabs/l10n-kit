@@ -85,8 +85,9 @@ const DART: &[&str] = &[
 ];
 
 /// Resolves the name each key gets on `platform`. `names[i].1` is the key's override for that
-/// platform. iOS and JSON keep names as they are; Android and KMP use a `snake_case` identifier;
-/// Flutter a `lowerCamelCase` identifier. Invalid names and every name involved in a collision are
+/// platform. iOS, JSON and Web keep names as they are; Android and KMP use a `snake_case`
+/// identifier; Flutter a `lowerCamelCase` identifier. Sheet always uses the key's own name (the
+/// spreadsheet is matched back by it), so overrides are ignored there. Invalid names and every name involved in a collision are
 /// `Err`.
 pub fn resolve_names(
     platform: Platform,
@@ -95,6 +96,7 @@ pub fn resolve_names(
     let mut out: Vec<Result<String, NameError>> = names
         .iter()
         .map(|(name, ovr)| match ovr {
+            _ if platform == Platform::Sheet => Ok(name.to_string()),
             Some(o) if valid(platform, o) => Ok(o.to_string()),
             Some(o) => Err(NameError::Invalid(o.to_string())),
             None => transform(platform, name).ok_or_else(|| NameError::Invalid(name.to_string())),
@@ -117,7 +119,8 @@ pub fn resolve_names(
 fn valid(platform: Platform, name: &str) -> bool {
     let b = name.as_bytes();
     match platform {
-        Platform::Ios | Platform::Json => !name.is_empty(),
+        Platform::Ios | Platform::Json | Platform::Web => !name.is_empty(),
+        Platform::Sheet => true,
         Platform::Android | Platform::Kmp => {
             !b.is_empty()
                 && (b[0].is_ascii_alphabetic() || b[0] == b'_')
@@ -136,7 +139,7 @@ fn valid(platform: Platform, name: &str) -> bool {
 
 fn transform(platform: Platform, name: &str) -> Option<String> {
     let out = match platform {
-        Platform::Ios | Platform::Json => name.to_string(),
+        Platform::Ios | Platform::Json | Platform::Web | Platform::Sheet => name.to_string(),
         Platform::Android | Platform::Kmp => words(name)?.join("_"),
         Platform::Flutter => {
             let mut s = String::new();

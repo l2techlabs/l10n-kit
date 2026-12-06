@@ -31,7 +31,8 @@
 > **Status:** v0.1 in development. Not released yet.
 
 - **No server, no account.** Your strings live on your machine and in a folder you choose.
-- **Mobile formats first:** iOS String Catalogs (`.xcstrings`), Android `strings.xml`, Compose Multiplatform resources, Flutter `.arb`, and JSON (nested or flat). Round trips are byte-exact.
+- **Mobile formats first:** iOS String Catalogs (`.xcstrings`), Android `strings.xml`, Compose Multiplatform resources, Flutter `.arb`, JSON (nested or flat) and web apps using i18next (`locales/<lang>/<namespace>.json`). Round trips are byte-exact.
+- **Spreadsheets for translators.** Export every string to Excel (`.xlsx`) or CSV, one row per key and one column per language, and import the file they send back. See [Working with translators](#working-with-translators).
 - **You choose what to export.** Tick the platforms you need; nothing is written until you do.
 - **Bring your own AI key.** Translate missing strings with OpenAI, OpenRouter or a local Ollama model. Keys stay in your OS keychain. AI output lands as *AI draft* for review, with placeholder and plural checks.
 - **Team sync through your own folder** (Google Drive, OneDrive, Dropbox or Git), with conflict badges instead of lost edits. **Experimental in v0.1.**
@@ -52,6 +53,27 @@ MyApp.l10nkit/
 Each installation appends its edits as new files, so a cloud client never sees two writers on one file and never makes "conflicted copies". Every app builds a local SQLite index from those files (in its app-data folder, never in the shared folder). When two people edit the same string, the later edit shows and the cell gets a **conflict** badge; the other version is one click away.
 
 Your platform files (`Localizable.xcstrings`, `res/values*/strings.xml`, …) are imports and exports. L10nKit never edits them in place: you import, edit and translate, then export the platforms you pick.
+
+### Supported formats
+
+| Platform | Files | Notes |
+| --- | --- | --- |
+| iOS | `<Table>.xcstrings` | All languages in one file, as Xcode writes it |
+| Android | `res/values[-<lang>]/<name>.xml` | `<string>` and `<plurals>`; string arrays are kept as raw values |
+| Kotlin Multiplatform | `composeResources/values[-<lang>]/<name>.xml` | Compose Multiplatform resources |
+| Flutter | `<name>_<lang>.arb` | ICU placeholders and plurals |
+| JSON | `<lang>.json` or `<lang>/<namespace>.json` | ICU strings; nested or flat |
+| Web (i18next) | `<lang>.json` or `locales/<lang>/<namespace>.json` | `{{name}}` placeholders; plurals as `key_one`, `key_other`, … (selected by `count`). Formatted values such as `{{price, currency}}` are kept as they are |
+| Spreadsheet | `strings.xlsx` or `strings.csv` | For translators, not for your app. Also reads `.xls` and `.ods` |
+
+### Working with translators
+
+1. **Export > Spreadsheet (CSV/Excel)**, choose a folder and a file type (Excel is the default). L10nKit writes `strings.xlsx` or `strings.csv`.
+2. Send the file. It has one row per key and these columns: `namespace`, `key`, `plural`, `description`, then one column per language code (the source language first). A plural has one row per form (`one`, `few`, `other`, …), including every form each language needs, so Arabic shows six rows.
+3. Translators fill in the empty cells. Placeholders look like `{name}` and must stay as they are. An empty cell means "no translation": importing never deletes or clears anything.
+4. **Import > Spreadsheet (CSV/Excel)** and pick the file they return. The preview lists what changes before anything is applied.
+
+Every key goes into the sheet under its own name, whatever platforms it is limited to. Keys marked "do not translate" show only their source text, and translations typed for them are ignored on import. CSV files are UTF-8 (with a byte order mark so Excel opens them correctly); comma, semicolon and tab separators are all read. Cells that a spreadsheet would run as a formula (starting with `=`, `+`, `-` or `@`) get a leading `'` in CSV files, which import removes again.
 
 ## Is L10nKit safe?
 

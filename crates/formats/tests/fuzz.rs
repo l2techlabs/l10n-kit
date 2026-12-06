@@ -39,6 +39,12 @@ fn noisy() -> impl Strategy<Value = Vec<u8>> {
         Just("\"{n, plural, =0{a} other{{n} b}}\"".to_string()),
         Just("'{'".to_string()),
         Just("}}}".to_string()),
+        Just("{\"k_one\":\"{{count}} x\",\"k_other\":".to_string()),
+        Just("\"{{name}} {{n, number}} {{- html}}\"".to_string()),
+        Just("\u{feff}namespace,key,plural,description,en,fr\r\n".to_string()),
+        Just("Key;EN;pt_BR;xx-!!\n".to_string()),
+        Just("ns,k,other,,\"a \"\"b\"\"\",'=1+1\n".to_string()),
+        Just("\"unclosed,".to_string()),
         Just("{".to_string()),
         ".{0,8}",
     ];
@@ -48,7 +54,7 @@ fn noisy() -> impl Strategy<Value = Vec<u8>> {
     ]
 }
 
-const PATHS: [(Platform, &[&str]); 5] = [
+const PATHS: [(Platform, &[&str]); 7] = [
     (Platform::Ios, &["Localizable.xcstrings"]),
     (
         Platform::Android,
@@ -63,6 +69,8 @@ const PATHS: [(Platform, &[&str]); 5] = [
     ),
     (Platform::Flutter, &["app_en.arb", "app_pt_BR.arb"]),
     (Platform::Json, &["en.json", "fr/common.json"]),
+    (Platform::Web, &["locales/en/translation.json", "pl.json"]),
+    (Platform::Sheet, &["strings.csv", "strings.xlsx"]),
 ];
 
 proptest! {
@@ -77,8 +85,10 @@ proptest! {
             if let Ok(r) = import(platform, &files, &opts) {
                 // Whatever was imported must export without panicking, to every platform.
                 for to in Platform::ALL {
-                    let eo = ExportOptions { source_locale: "en".into(), locales: vec!["en".into(), "fr".into(), "zh-Hans".into(), "pt-BR".into()], json: JsonOptions::default() };
+                    let eo = ExportOptions { source_locale: "en".into(), locales: vec!["en".into(), "fr".into(), "zh-Hans".into(), "pt-BR".into()], json: JsonOptions::default(), sheet: SheetOptions::default() };
                     let _ = export(to, &r.catalogs, &eo);
+                    let csv = ExportOptions { sheet: SheetOptions { format: SheetFormat::Csv, title: String::new() }, ..eo };
+                    let _ = export(to, &r.catalogs, &csv);
                 }
             }
         }

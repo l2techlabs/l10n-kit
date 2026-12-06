@@ -1,5 +1,6 @@
 //! Machine-local settings in `<app-data>/settings.json`. Never synced (PLAN.md section 3).
 
+use crate::bridge::SheetFormat;
 use l10nkit_core::Platform;
 use serde::{Deserialize, Serialize};
 use specta::Type;
@@ -46,11 +47,14 @@ pub struct ExportPrefs {
     /// Locales to export; empty means all.
     #[serde(default)]
     pub locales: Vec<String>,
-    /// JSON format options, read from and written to the shared `export_options` project setting.
+    /// Format options (JSON and Web layout, spreadsheet file type), read from and written to the
+    /// shared `export_options` project setting.
     #[serde(default)]
     pub json_nested: Option<bool>,
     #[serde(default)]
     pub json_indent: Option<u8>,
+    #[serde(default)]
+    pub sheet_format: Option<SheetFormat>,
 }
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]

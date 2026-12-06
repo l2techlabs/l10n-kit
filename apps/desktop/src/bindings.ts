@@ -190,9 +190,13 @@ export type ExportPrefs_Deserialize = {
 	include_ai_draft?: Partial<{ [key in Platform]: boolean }>,
 	/**  Locales to export; empty means all. */
 	locales?: string[],
-	/**  JSON format options, read from and written to the shared `export_options` project setting. */
+	/**
+	 *  Format options (JSON and Web layout, spreadsheet file type), read from and written to the
+	 *  shared `export_options` project setting.
+	 */
 	json_nested?: boolean | null,
 	json_indent?: number | null,
+	sheet_format?: SheetFormat | null,
 };
 
 /**  Per-project, per-machine export choices. */
@@ -204,9 +208,13 @@ export type ExportPrefs_Serialize = {
 	include_ai_draft: Partial<{ [key in Platform]: boolean }>,
 	/**  Locales to export; empty means all. */
 	locales: string[],
-	/**  JSON format options, read from and written to the shared `export_options` project setting. */
+	/**
+	 *  Format options (JSON and Web layout, spreadsheet file type), read from and written to the
+	 *  shared `export_options` project setting.
+	 */
 	json_nested: boolean | null,
 	json_indent: number | null,
+	sheet_format: SheetFormat | null,
 };
 
 export type ExportPreview = ExportPreview_Serialize | ExportPreview_Deserialize;
@@ -228,8 +236,10 @@ export type ExportRequest = {
 	platforms: PlatformExport[],
 	/**  Empty means all project locales. The source locale is always written. */
 	locales: string[],
+	/**  JSON and Web layout. */
 	json_nested: boolean,
 	json_indent: number,
+	sheet_format: SheetFormat,
 };
 
 export type FilePreview = {
@@ -423,8 +433,11 @@ export type Placeholder_Serialize = {
 	extra?: unknown,
 };
 
-/**  A platform L10nKit imports from and exports to. */
-export type Platform = "ios" | "android" | "kmp" | "flutter" | "json";
+/**
+ *  A platform L10nKit imports from and exports to. `Sheet` (CSV/Excel) is a hand-off format for
+ *  translators, not an app platform: keys' platform scopes and name overrides never apply to it.
+ */
+export type Platform = "ios" | "android" | "kmp" | "flutter" | "json" | "web" | "sheet";
 
 export type PlatformExport = {
 	platform: Platform,
@@ -566,6 +579,9 @@ export type RowsQuery_Serialize = {
 	offset: number | null,
 	limit: number | null,
 };
+
+/**  The file a spreadsheet export writes. */
+export type SheetFormat = "csv" | "xlsx";
 
 export type Sort = "position" | "name" | "name_desc";
 

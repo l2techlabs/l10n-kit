@@ -560,20 +560,41 @@ pub fn import_folders(state: State<'_, AppState>) -> Res<Vec<(Platform, String)>
 #[specta::specta]
 pub fn export_prefs(state: State<'_, AppState>) -> Res<ExportPrefs> {
     let open = state.current()?;
-    let pid = lock(&open.project).project_id.clone();
-    Ok(lock(&state.settings)
+    let (pid, options) = {
+        let p = lock(&open.project);
+        (
+            p.project_id.clone(),
+            p.setting("export_options").map_err(err)?,
+        )
+    };
+    let mut prefs = lock(&state.settings)
         .export
         .get(&pid)
         .cloned()
-        .unwrap_or_default())
+        .unwrap_or_default();
+    // Format options come from the shared `export_options` setting.
+    if let Some(o) = options {
+        prefs.json_nested = o.get("json_nested").and_then(|v| v.as_bool());
+        prefs.json_indent = o
+            .get("json_indent")
+            .and_then(|v| v.as_u64())
+            .and_then(|n| u8::try_from(n).ok());
+        prefs.sheet_format = o
+            .get("sheet_format")
+            .and_then(|v| serde_json::from_value(v.clone()).ok());
+    }
+    Ok(prefs)
 }
 
 fn remember_export(state: &AppState, open: &Open, req: &ExportRequest) -> Res<()> {
     let pid = {
         let mut p = lock(&open.project);
         // Format options are shared with the team (never paths): the `export_options` setting.
-        let options =
-            serde_json::json!({ "json_nested": req.json_nested, "json_indent": req.json_indent });
+        let options = serde_json::json!({
+            "json_nested": req.json_nested,
+            "json_indent": req.json_indent,
+            "sheet_format": req.sheet_format,
+        });
         if p.setting("export_options").map_err(err)?.as_ref() != Some(&options) && !p.read_only {
             p.set_setting("export_options", options).map_err(err)?;
         }
@@ -605,10 +626,11 @@ pub async fn export_preview(
         return Err("Select at least one platform to export.".into());
     }
     remember_export(&state, &open, &request)?;
+    let title = project_name(&lock(&open.project).folder);
     let conn = lock(&open.reader);
     let mut platforms = Vec::new();
     for pe in &request.platforms {
-        platforms.push(bridge::plan_export(&conn, &request, pe)?.preview);
+        platforms.push(bridge::plan_export(&conn, &request, pe, &title)?.preview);
     }
     Ok(ExportPreview { platforms })
 }
@@ -629,14 +651,15 @@ pub async fn export_apply(
     overwrite_unknown: bool,
 ) -> Res<ExportReport> {
     let open = state.current()?;
-    {
+    let title = {
         let mut p = lock(&open.project);
         p.flush().map_err(err)?;
-    }
+        project_name(&p.folder)
+    };
     let conn = lock(&open.reader);
     let mut plans = Vec::new();
     for pe in &request.platforms {
-        let plan = bridge::plan_export(&conn, &request, pe)?;
+        let plan = bridge::plan_export(&conn, &request, pe, &title)?;
         if !plan.preview.unknown_keys.is_empty() && !overwrite_unknown {
             return Err(format!(
                 "{} files contain keys this project does not know. Import them first, or choose overwrite.",

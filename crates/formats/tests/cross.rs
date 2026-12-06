@@ -29,18 +29,21 @@ fn imp(platform: Platform, files: Vec<InFile>) -> Vec<Catalog> {
 }
 
 fn exp(platform: Platform, cats: &[Catalog]) -> ExportResult {
-    export(
-        platform,
+    let mut opts = export_opts(
         cats,
-        &export_opts(
-            cats,
-            "en",
-            JsonOptions {
-                nested: false,
-                indent: 2,
-            },
-        ),
-    )
+        "en",
+        JsonOptions {
+            nested: false,
+            indent: 2,
+        },
+    );
+    opts.sheet.format = SheetFormat::Csv;
+    export(platform, cats, &opts)
+}
+
+/// A CSV cell, quoted.
+fn csv_cell(s: &str) -> String {
+    format!("\"{}\"", s.replace('"', "\"\""))
 }
 
 fn text(r: &ExportResult) -> String {
@@ -74,12 +77,20 @@ fn single(platform: Platform, value: &str) -> Vec<InFile> {
                 serde_json::to_string(value).unwrap()
             ),
         )],
-        Platform::Json => vec![file(
-            "en.json",
+        Platform::Json | Platform::Web => vec![file(
+            if platform == Platform::Json {
+                "en.json"
+            } else {
+                "en/translation.json"
+            },
             &format!(
                 "{{\n  \"k\": {}\n}}\n",
                 serde_json::to_string(value).unwrap()
             ),
+        )],
+        Platform::Sheet => vec![file(
+            "strings.csv",
+            &format!("key,en\r\nk,{}\r\n", csv_cell(value)),
         )],
     }
 }
@@ -110,17 +121,23 @@ fn written(platform: Platform, cats: &[Catalog]) -> String {
             assert!(!back.is_empty());
             s.split("</string>").next().unwrap().to_string()
         }
-        Platform::Flutter | Platform::Json => {
+        Platform::Flutter | Platform::Json | Platform::Web => {
             let v: serde_json::Value = serde_json::from_str(&t).unwrap();
             v["k"].as_str().unwrap().to_string()
         }
+        // Cells hold the neutral text as is.
+        Platform::Sheet => match &back[0].entries[0].values["en"].value {
+            Value::Text(s) => s.clone(),
+            other => panic!("{other:?}"),
+        },
     }
 }
 
 #[test]
 fn placeholder_table() {
     use Platform::*;
-    // (from, written there) → expected in [ios, android, kmp, flutter, json]
+    // (from, written there) → expected in [ios, android, kmp, flutter, json]; web and sheet
+    // follow from json (web doubles the braces, the sheet holds the neutral text).
     let rows: &[(Platform, &str, [&str; 5])] = &[
         (
             Ios,
@@ -219,10 +236,35 @@ fn placeholder_table() {
             "100% {x}",
             ["100%% %@", "100%% %s", "100% %1$s", "100% {x}", "100% {x}"],
         ),
+        (
+            Web,
+            "{{a}} and {{b}}",
+            [
+                "%1$@ and %2$@",
+                "%1$s and %2$s",
+                "%1$s and %2$s",
+                "{a} and {b}",
+                "{a} and {b}",
+            ],
+        ),
+        (
+            Sheet,
+            "Hi {name}, 50%",
+            [
+                "Hi %@, 50%%",
+                "Hi %s, 50%%",
+                "Hi %1$s, 50%",
+                "Hi {name}, 50%",
+                "Hi {name}, 50%",
+            ],
+        ),
     ];
     for (from, value, expected) in rows {
         let cats = imp(*from, single(*from, value));
-        for (to, want) in Platform::ALL.iter().zip(expected) {
+        let web = expected[4].replace('{', "{{").replace('}', "}}");
+        let mut expected = expected.to_vec();
+        expected.extend([web.as_str(), expected[4]]);
+        for (to, want) in Platform::ALL.iter().zip(&expected) {
             assert_eq!(&written(*to, &cats), want, "{from:?} `{value}` → {to:?}");
             // And back: importing what we wrote gives the same neutral value.
             let r = exp(*to, &cats);
@@ -309,6 +351,14 @@ fn plural_files(platform: Platform) -> Vec<InFile> {
             "en.json",
             r#"{"k":"{count, plural, one{# file} other{# files}}"}"#,
         )],
+        Platform::Web => vec![file(
+            "en.json",
+            r#"{"k_one":"{{count}} file","k_other":"{{count}} files"}"#,
+        )],
+        Platform::Sheet => vec![file(
+            "strings.csv",
+            "key,plural,en\nk,one,{count} file\nk,other,{count} files\n",
+        )],
     }
 }
 
@@ -349,7 +399,12 @@ fn exact_selectors_are_reported() {
             r#"{"@@locale":"en","k":"{n, plural, =0{none} =1{one} other{{n} items}}"}"#,
         )],
     );
-    for to in [Platform::Android, Platform::Kmp, Platform::Ios] {
+    for to in [
+        Platform::Android,
+        Platform::Kmp,
+        Platform::Ios,
+        Platform::Web,
+    ] {
         let r = exp(to, &cats);
         assert!(
             r.warnings
@@ -380,6 +435,8 @@ fn projects_export_to_every_other_platform() {
         (Platform::Flutter, "flutter"),
         (Platform::Json, "json/nested"),
         (Platform::Json, "json/flat"),
+        (Platform::Web, "web"),
+        (Platform::Sheet, "sheet"),
     ];
     for (from, dir) in sets {
         let (_, r) = import_fixture(from, dir, Some("en"));
@@ -428,7 +485,12 @@ fn projects_export_to_every_other_platform() {
                 "{dir} → {to:?}: {:?}",
                 again.warnings
             );
-            let n_in: usize = r.catalogs.iter().map(|c| c.entries.len()).sum();
+            // A sheet row may list a key without any value; there is nothing to write for it.
+            let n_in: usize = r
+                .catalogs
+                .iter()
+                .map(|c| c.entries.iter().filter(|e| !e.values.is_empty()).count())
+                .sum();
             let n_back: usize = again.catalogs.iter().map(|c| c.entries.len()).sum();
             let skipped = out
                 .warnings

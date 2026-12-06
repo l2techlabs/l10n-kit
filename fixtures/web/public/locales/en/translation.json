@@ -1,0 +1,31 @@
+{
+  "app": {
+    "title": "L10nKit Demo",
+    "greeting": "Hello, {{userName}}!",
+    "welcome": "Hi {{ userName }}, welcome back"
+  },
+  "cart": {
+    "items_zero": "Your cart has no items",
+    "items_one": "{{count}} item",
+    "items_other": "{{count}} items",
+    "total": "Total: {{amount, currency(USD)}}",
+    "empty": "Your cart is empty"
+  },
+  "inbox": {
+    "unread_one": "You have {{count}} unread message from {{sender}}",
+    "unread_other": "You have {{count}} unread messages from {{sender}}"
+  },
+  "place_ordinal_one": "{{count}}st place",
+  "place_ordinal_two": "{{count}}nd place",
+  "place_ordinal_few": "{{count}}rd place",
+  "place_ordinal_other": "{{count}}th place",
+  "braces": "Use {curly} braces",
+  "nesting": "$t(app.title) is ready",
+  "html": "Read the {{- link}}",
+  "quote": "Don't say \"never\"",
+  "emoji": "Party time 🎉",
+  "flags": [
+    true,
+    false
+  ]
+}

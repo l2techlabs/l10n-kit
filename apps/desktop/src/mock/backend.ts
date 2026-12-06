@@ -41,7 +41,15 @@ import {
   type ProjData,
 } from './data'
 
-const PLATFORM_LABEL: Record<Platform, string> = { ios: 'iOS', android: 'Android', kmp: 'Kotlin Multiplatform', flutter: 'Flutter', json: 'JSON' }
+const PLATFORM_LABEL: Record<Platform, string> = {
+  ios: 'iOS',
+  android: 'Android',
+  kmp: 'Kotlin Multiplatform',
+  flutter: 'Flutter',
+  json: 'JSON',
+  web: 'Web (i18next)',
+  sheet: 'Spreadsheet (CSV/Excel)',
+}
 const PRESET_URL = { openai: 'https://api.openai.com/v1', openrouter: 'https://openrouter.ai/api/v1', ollama: 'http://localhost:11434/v1' }
 
 const delay = (min = 30, max = 120) => new Promise<void>((res) => setTimeout(res, min + Math.random() * (max - min)))
@@ -177,8 +185,10 @@ export function createMockBackend() {
     const locs = req.locales.length ? req.locales : p.data.locales
     const states = ['changed', 'unchanged', 'new']
     const files: string[] = []
+    if (platform === 'sheet') return [{ path: req.sheet_format === 'csv' ? 'strings.csv' : 'strings.xlsx', state: 'new' }]
     for (const ns of p.data.namespaces) {
       if (platform === 'ios') files.push(`${ns.name}.xcstrings`)
+      else if (platform === 'web') for (const loc of locs) files.push(`${loc}/${p.data.namespaces.length > 1 ? ns.name : 'translation'}.json`)
       else
         for (const loc of locs) {
           const q = loc === p.data.source ? '' : `-${loc.replace('-', '-r')}`
@@ -591,6 +601,8 @@ export function createMockBackend() {
         kmp: ['values/strings.xml', 'values-fr/strings.xml'],
         flutter: ['app_en.arb', 'app_fr.arb'],
         json: ['en.json', 'fr.json'],
+        web: ['en/translation.json', 'fr/translation.json'],
+        sheet: ['strings.xlsx', 'strings.csv'],
       }
       return { folder: `${parent.replace(/\/$/, '')}/L10nKit ${PLATFORM_LABEL[platform]} template`, files: [...files[platform], 'README.txt'] }
     },
@@ -609,6 +621,7 @@ export function createMockBackend() {
         locales: request.locales,
         json_nested: request.json_nested,
         json_indent: request.json_indent,
+        sheet_format: request.sheet_format,
       }
       return { platforms: exportPlan(p, request) }
     },
@@ -703,6 +716,10 @@ export function createMockBackend() {
     },
     pickFolder: async (title: string, defaultPath?: string): Promise<string | null> => {
       const res = window.prompt(title, defaultPath ?? '/Users/demo/Projects')
+      return res && res.trim() ? res.trim() : null
+    },
+    pickFile: async (title: string, _extensions: string[], defaultPath?: string): Promise<string | null> => {
+      const res = window.prompt(title, defaultPath ?? '/Users/demo/Downloads/strings.xlsx')
       return res && res.trim() ? res.trim() : null
     },
   }

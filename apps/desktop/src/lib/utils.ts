@@ -31,7 +31,13 @@ export function formatAgo(ms: number | null | undefined, now = Date.now()): stri
   return new Date(ms).toLocaleTimeString(undefined, { timeStyle: 'short' })
 }
 
-export const PLATFORMS = ['ios', 'android', 'kmp', 'flutter', 'json'] as const
+export const PLATFORMS = ['ios', 'android', 'kmp', 'flutter', 'json', 'web', 'sheet'] as const
+
+/**
+ * The platforms apps load strings from. The spreadsheet is a hand-off for translators: a key's
+ * platform scope and per-platform names never apply to it.
+ */
+export const APP_PLATFORMS = PLATFORMS.filter((p) => p !== 'sheet')
 
 export const PLATFORM_LABEL: Record<(typeof PLATFORMS)[number], string> = {
   ios: 'iOS',
@@ -39,6 +45,8 @@ export const PLATFORM_LABEL: Record<(typeof PLATFORMS)[number], string> = {
   kmp: 'Kotlin Multiplatform',
   flutter: 'Flutter',
   json: 'JSON',
+  web: 'Web (i18next)',
+  sheet: 'Spreadsheet (CSV/Excel)',
 }
 
 export const PLATFORM_FOLDER_HINT: Record<(typeof PLATFORMS)[number], string> = {
@@ -47,4 +55,9 @@ export const PLATFORM_FOLDER_HINT: Record<(typeof PLATFORMS)[number], string> = 
   kmp: 'The composeResources folder.',
   flutter: 'The folder with your .arb files.',
   json: 'The folder with <locale>.json files, or <locale>/<namespace>.json.',
+  web: 'The i18next locales folder (it contains en/translation.json, de/translation.json, …).',
+  sheet: 'A .csv, .xlsx, .xls or .ods file: one row per key, one column per language.',
 }
+
+/** Spreadsheets are imported from a file; every other platform from a folder. */
+export const SHEET_EXTENSIONS = ['csv', 'xlsx', 'xls', 'ods']

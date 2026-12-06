@@ -1,0 +1,24 @@
+{
+  "app": {
+    "title": "L10nKit Demo",
+    "greeting": "Cześć, {{userName}}!",
+    "welcome": "Cześć {{userName}}, witaj ponownie"
+  },
+  "cart": {
+    "items_one": "{{count}} produkt",
+    "items_few": "{{count}} produkty",
+    "items_many": "{{count}} produktów",
+    "items_other": "{{count}} produktu",
+    "total": "Razem: {{amount, currency(PLN)}}",
+    "empty": "Twój koszyk jest pusty"
+  },
+  "inbox": {
+    "unread_one": "Masz {{count}} nieprzeczytaną wiadomość od {{sender}}",
+    "unread_few": "Masz {{count}} nieprzeczytane wiadomości od {{sender}}",
+    "unread_many": "Masz {{count}} nieprzeczytanych wiadomości od {{sender}}",
+    "unread_other": "Masz {{count}} nieprzeczytanej wiadomości od {{sender}}"
+  },
+  "braces": "Użyj nawiasów {klamrowych}",
+  "nesting": "$t(app.title) jest gotowe",
+  "quote": "Nie mów \"nigdy\""
+}

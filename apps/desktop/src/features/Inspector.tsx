@@ -9,7 +9,7 @@ import { Input, Textarea } from '@/components/ui/input'
 import type { CommitAction } from '@/editor/CellEditor'
 import { api } from '@/lib/api'
 import { attempt } from '@/lib/toast'
-import { PLATFORMS, PLATFORM_LABEL, cn, formatTime } from '@/lib/utils'
+import { APP_PLATFORMS, PLATFORM_LABEL, cn, formatTime } from '@/lib/utils'
 import { isEmptyValue, type Value } from '@/lib/values'
 import { EditorPanel, type EditSession, type EditorPanelHandle } from './EditorPanel'
 import { ValuePreview } from './ValuePreview'
@@ -311,9 +311,9 @@ function PlatformsSection({
   const all = body.platforms == null
   const on = (p: Platform) => all || body.platforms!.includes(p)
   const toggle = (p: Platform, v: boolean) => {
-    const next = PLATFORMS.filter((x) => (x === p ? v : on(x)))
+    const next = APP_PLATFORMS.filter((x) => (x === p ? v : on(x)))
     // Absent means all platforms.
-    onSave({ platforms: next.length === PLATFORMS.length ? undefined : next })
+    onSave({ platforms: next.length === APP_PLATFORMS.length ? undefined : next })
   }
   const [names, setNames] = useState<Record<string, string>>(body.names ?? {})
   useEffect(() => setNames(body.names ?? {}), [body.names])
@@ -329,9 +329,12 @@ function PlatformsSection({
           Translate this key
         </label>
       </div>
-      <p className="mb-1.5 text-xs text-muted-foreground">Exported to {all ? 'all platforms' : 'the ticked platforms'}. Leave a name empty to use the default.</p>
+      <p className="mb-1.5 text-xs text-muted-foreground">
+        Exported to {all ? 'all platforms' : 'the ticked platforms'}. Leave a name empty to use the default. Spreadsheet exports
+        always include the key under its own name.
+      </p>
       <div className="flex flex-col gap-1.5">
-        {PLATFORMS.map((p) => (
+        {APP_PLATFORMS.map((p) => (
           <div key={p} className="grid grid-cols-[16px_96px_1fr] items-center gap-2">
             <Checkbox id={`plat-${p}`} checked={on(p)} disabled={readOnly} onCheckedChange={(v) => toggle(p, v === true)} />
             <label htmlFor={`plat-${p}`} className="truncate text-[12.5px]">

@@ -4,7 +4,8 @@ use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::collections::BTreeMap;
 
-/// A platform L10nKit imports from and exports to.
+/// A platform L10nKit imports from and exports to. `Sheet` (CSV/Excel) is a hand-off format for
+/// translators, not an app platform: keys' platform scopes and name overrides never apply to it.
 #[cfg_attr(feature = "specta", derive(specta::Type))]
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "lowercase")]
@@ -14,15 +15,19 @@ pub enum Platform {
     Kmp,
     Flutter,
     Json,
+    Web,
+    Sheet,
 }
 
 impl Platform {
-    pub const ALL: [Platform; 5] = [
+    pub const ALL: [Platform; 7] = [
         Platform::Ios,
         Platform::Android,
         Platform::Kmp,
         Platform::Flutter,
         Platform::Json,
+        Platform::Web,
+        Platform::Sheet,
     ];
 
     pub fn as_str(self) -> &'static str {
@@ -32,7 +37,14 @@ impl Platform {
             Platform::Kmp => "kmp",
             Platform::Flutter => "flutter",
             Platform::Json => "json",
+            Platform::Web => "web",
+            Platform::Sheet => "sheet",
         }
+    }
+
+    /// True for the platforms apps load strings from (everything but the spreadsheet).
+    pub fn is_app(self) -> bool {
+        self != Platform::Sheet
     }
 
     pub fn parse(s: &str) -> Option<Platform> {

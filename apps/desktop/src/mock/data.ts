@@ -287,6 +287,7 @@ export function demoProject(): Proj {
       locales: [],
       json_nested: null,
       json_indent: null,
+      sheet_format: null,
     },
     importFolders: [['ios', '/Users/demo/Code/DemoApp/DemoApp/Resources']],
     overwritten: new Set(),
@@ -308,7 +309,7 @@ export function emptyProject(parent: string, name: string, source: string): Proj
     },
     undo: [],
     redo: [],
-    exportPrefs: { selected: [], destinations: {}, include_ai_draft: {}, locales: [], json_nested: null, json_indent: null },
+    exportPrefs: { selected: [], destinations: {}, include_ai_draft: {}, locales: [], json_nested: null, json_indent: null, sheet_format: null },
     importFolders: [],
     overwritten: new Set(),
   }

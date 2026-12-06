@@ -62,5 +62,6 @@ pub fn export_opts(cats: &[Catalog], source: &str, json: JsonOptions) -> ExportO
         source_locale: source.to_string(),
         locales,
         json,
+        sheet: SheetOptions::default(),
     }
 }

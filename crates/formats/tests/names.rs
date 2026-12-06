@@ -7,12 +7,23 @@ fn one(p: Platform, name: &str) -> Result<String, NameError> {
 }
 
 #[test]
-fn ios_and_json_keep_names() {
-    for p in [Platform::Ios, Platform::Json] {
+fn ios_json_and_web_keep_names() {
+    for p in [Platform::Ios, Platform::Json, Platform::Web] {
         assert_eq!(one(p, "Welcome back, %@!").unwrap(), "Welcome back, %@!");
         assert_eq!(one(p, "settings.title").unwrap(), "settings.title");
         assert!(one(p, "").is_err());
     }
+}
+
+#[test]
+fn sheet_uses_the_key_name() {
+    let r = resolve_names(
+        Platform::Sheet,
+        &[("Welcome, %@!", Some("other")), ("", None), ("a", None)],
+    );
+    assert_eq!(r[0].as_deref(), Ok("Welcome, %@!"));
+    assert_eq!(r[1].as_deref(), Ok(""));
+    assert_eq!(r[2].as_deref(), Ok("a"));
 }
 
 #[test]

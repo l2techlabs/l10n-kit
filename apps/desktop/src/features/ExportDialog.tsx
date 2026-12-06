@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { CheckCircle2, FolderOpen } from 'lucide-react'
-import type { ExportPreview_Serialize, ExportReport, ExportRequest, Platform, ProjectInfo_Serialize } from '@/bindings'
+import type { ExportPreview_Serialize, ExportReport, ExportRequest, Platform, ProjectInfo_Serialize, SheetFormat } from '@/bindings'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox, Switch } from '@/components/ui/checkbox'
@@ -38,6 +38,7 @@ function ExportFlow({ project, onOpenChange, onImportFirst }: Props) {
   const [locales, setLocales] = useState<Set<string>>(new Set(project.locales))
   const [jsonNested, setJsonNested] = useState(true)
   const [jsonIndent, setJsonIndent] = useState(2)
+  const [sheetFormat, setSheetFormat] = useState<SheetFormat>('xlsx')
   const [preview, setPreview] = useState<ExportPreview_Serialize | null>(null)
   const [report, setReport] = useState<ExportReport | null>(null)
   const [busy, setBusy] = useState(false)
@@ -53,6 +54,7 @@ function ExportFlow({ project, onOpenChange, onImportFirst }: Props) {
         if (p.locales.length) setLocales(new Set(p.locales.filter((l) => project.locales.includes(l))))
         if (p.json_nested != null) setJsonNested(p.json_nested)
         if (p.json_indent != null) setJsonIndent(p.json_indent)
+        if (p.sheet_format != null) setSheetFormat(p.sheet_format)
         setReady(true)
       },
       (e) => {
@@ -73,7 +75,14 @@ function ExportFlow({ project, onOpenChange, onImportFirst }: Props) {
     locales: allLocales ? [] : project.locales.filter((l) => locales.has(l) || l === project.source_locale),
     json_nested: jsonNested,
     json_indent: jsonIndent,
+    sheet_format: sheetFormat,
   })
+
+  // The spreadsheet is imported from its file, not from the folder it was written to.
+  const importFirst = (p: Platform, destination: string) =>
+    onImportFirst(p, p === 'sheet' ? `${destination.replace(/[\\/]+$/, '')}/strings.${sheetFormat}` : destination)
+
+  const jsonLike = (['json', 'web'] as const).filter((p) => selected.has(p))
 
   const run = async <T,>(f: () => Promise<T>, then: (v: T) => void) => {
     setBusy(true)
@@ -184,7 +193,7 @@ function ExportFlow({ project, onOpenChange, onImportFirst }: Props) {
               <Button variant="destructive" disabled={busy} onClick={() => run(() => api.exportApply(request(), true), setReport)}>
                 Overwrite
               </Button>
-              <Button onClick={() => onImportFirst(unknown[0].platform, unknown[0].destination)}>Import first</Button>
+              <Button onClick={() => importFirst(unknown[0].platform, unknown[0].destination)}>Import first</Button>
             </>
           ) : (
             <>
@@ -249,6 +258,22 @@ function ExportFlow({ project, onOpenChange, onImportFirst }: Props) {
                         Include AI drafts
                       </label>
                     </div>
+                    {p === 'sheet' && (
+                      <div className="flex items-center gap-2">
+                        <Label htmlFor="exp-sheet-format" className="w-20 shrink-0">
+                          File type
+                        </Label>
+                        <NativeSelect
+                          id="exp-sheet-format"
+                          className="w-56"
+                          value={sheetFormat}
+                          onChange={(e) => setSheetFormat(e.target.value as SheetFormat)}
+                        >
+                          <option value="xlsx">Excel (strings.xlsx)</option>
+                          <option value="csv">CSV, UTF-8 (strings.csv)</option>
+                        </NativeSelect>
+                      </div>
+                    )}
                   </div>
                 )}
               </div>
@@ -286,9 +311,11 @@ function ExportFlow({ project, onOpenChange, onImportFirst }: Props) {
           </div>
         </fieldset>
 
-        {selected.has('json') && (
+        {jsonLike.length > 0 && (
           <fieldset className="flex flex-wrap items-center gap-4" disabled={!ready}>
-            <legend className="mb-1 text-xs font-medium text-muted-foreground">JSON options</legend>
+            <legend className="mb-1 text-xs font-medium text-muted-foreground">
+              {jsonLike.map((p) => PLATFORM_LABEL[p]).join(' and ')} options
+            </legend>
             <div className="flex items-center gap-2">
               <Label htmlFor="exp-json-shape">Shape</Label>
               <NativeSelect id="exp-json-shape" className="w-56" value={jsonNested ? 'nested' : 'flat'} onChange={(e) => setJsonNested(e.target.value === 'nested')}>

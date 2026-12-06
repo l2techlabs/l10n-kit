@@ -47,7 +47,7 @@ export function Welcome({
         <header className="flex items-start justify-between">
           <div>
             <h1 className="text-lg font-semibold">L10nKit</h1>
-            <p className="text-muted-foreground">Local-first localization for iOS, Android, Kotlin Multiplatform, Flutter and JSON.</p>
+            <p className="text-muted-foreground">Local-first localization for iOS, Android, Kotlin Multiplatform, Flutter, JSON and i18next.</p>
           </div>
           <Button variant="ghost" onClick={() => setSettings(true)}>
             <Settings /> Settings

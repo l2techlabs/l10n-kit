@@ -28,6 +28,18 @@ let pickImpl: (title: string, defaultPath?: string) => Promise<string | null> = 
   const res = await open({ directory: true, multiple: false, title, defaultPath: defaultPath || undefined })
   return typeof res === 'string' ? res : null
 }
+type PickFile = (title: string, extensions: string[], defaultPath?: string) => Promise<string | null>
+let pickFileImpl: PickFile = async (title, extensions, defaultPath) => {
+  const { open } = await import('@tauri-apps/plugin-dialog')
+  const res = await open({
+    directory: false,
+    multiple: false,
+    title,
+    defaultPath: defaultPath || undefined,
+    filters: [{ name: extensions.map((e) => `.${e}`).join(', '), extensions }],
+  })
+  return typeof res === 'string' ? res : null
+}
 
 /** Calls go through this proxy so tests and the browser preview can swap the implementation. */
 export const api: Commands = new Proxy({} as Commands, {
@@ -51,15 +63,22 @@ export function pickFolder(title: string, defaultPath?: string): Promise<string 
   return pickImpl(title, defaultPath)
 }
 
+/** Opens a file picker limited to `extensions` (without dots). */
+export function pickFile(title: string, extensions: string[], defaultPath?: string): Promise<string | null> {
+  return pickFileImpl(title, extensions, defaultPath)
+}
+
 /** Replaces the backend (browser preview and tests). */
 export function setBackend(b: {
   commands: Commands
   listen: (event: string, cb: (payload: unknown) => void) => () => void
   pickFolder?: (title: string, defaultPath?: string) => Promise<string | null>
+  pickFile?: PickFile
 }) {
   impl = b.commands
   listenImpl = async (event, cb) => b.listen(event, cb as (p: unknown) => void)
   if (b.pickFolder) pickImpl = b.pickFolder
+  if (b.pickFile) pickFileImpl = b.pickFile
 }
 
 /** Outside Tauri, load the in-memory mock (code-split, never loaded in the app). */

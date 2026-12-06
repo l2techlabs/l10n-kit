@@ -41,7 +41,7 @@
     "createUpdaterArtifacts": false,
     "copyright": "\u00a9 2026 l2techlabs. MIT License.",
     "publisher": "l2techlabs",
-    "homepage": "https://github.com/l2techlabs/l10n-kit",
+    "homepage": "https://l2techlabs.github.io/l10n-kit/",
     "windows": {
       "nsis": {
         "installMode": "currentUser"

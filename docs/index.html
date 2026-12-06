@@ -6,7 +6,7 @@
     <title>L10nKit — local-first localization manager for mobile teams</title>
     <meta
       name="description"
-      content="A free, local-first localization manager for mobile teams. Import iOS String Catalogs, Android strings.xml, Compose Multiplatform resources, Flutter .arb and JSON, translate with your own AI key, and export only the platforms you pick. No server, no account. An offline alternative to POEditor and Lokalise for macOS, Windows and Linux."
+      content="A free, local-first localization manager for mobile teams. Import iOS String Catalogs, Android strings.xml, Compose Multiplatform resources, Flutter .arb, JSON and i18next, hand spreadsheets to translators, translate with your own AI key, and export only the platforms you pick. No server, no account. An offline alternative to POEditor and Lokalise for macOS, Windows and Linux."
     />
     <meta name="theme-color" content="#2b58d6" />
     <link rel="icon" type="image/png" href="icon.png" />
@@ -114,6 +114,8 @@
           <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">Compose Multiplatform</li>
           <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">Flutter .arb</li>
           <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">JSON</li>
+          <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">Web i18next</li>
+          <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">Excel &amp; CSV</li>
           <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">+ your own AI key</li>
         </ul>
 
@@ -225,7 +227,7 @@
           <article class="rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-7">
             <div class="flex size-12 items-center justify-center rounded-2xl bg-brand-500/12 dark:bg-brand-500/25 text-brand-600 dark:text-brand-200 ring-1 ring-brand-300/30"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg></div>
             <h3 class="mt-5 text-xl font-semibold">Mobile formats first</h3>
-            <p class="mt-2 leading-relaxed text-neutral-600 dark:text-white/70">iOS String Catalogs (<code class="font-mono text-brand-600 dark:text-brand-200">.xcstrings</code>), Android <code class="font-mono text-brand-600 dark:text-brand-200">strings.xml</code>, Compose Multiplatform resources, Flutter <code class="font-mono text-brand-600 dark:text-brand-200">.arb</code> and JSON, nested or flat. Round trips are byte-exact.</p>
+            <p class="mt-2 leading-relaxed text-neutral-600 dark:text-white/70">iOS String Catalogs (<code class="font-mono text-brand-600 dark:text-brand-200">.xcstrings</code>), Android <code class="font-mono text-brand-600 dark:text-brand-200">strings.xml</code>, Compose Multiplatform resources, Flutter <code class="font-mono text-brand-600 dark:text-brand-200">.arb</code>, JSON (nested or flat) and web apps using i18next. Round trips are byte-exact. Translators get an Excel or CSV sheet, one row per key, and you import it back.</p>
           </article>
           <article class="rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-7">
             <div class="flex size-12 items-center justify-center rounded-2xl bg-brand-500/12 dark:bg-brand-500/25 text-brand-600 dark:text-brand-200 ring-1 ring-brand-300/30"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>

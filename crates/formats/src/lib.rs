@@ -1,5 +1,6 @@
 //! L10nKit file formats: import and export of iOS `.xcstrings`, Android and Compose Multiplatform
-//! XML, Flutter ARB and JSON (PLAN.md section 7). Pure functions over bytes, no file system access.
+//! XML, Flutter ARB, JSON, i18next JSON (Web) and translator spreadsheets (CSV/Excel) (PLAN.md
+//! section 7). Pure functions over bytes, no file system access.
 //!
 //! Values are neutral (`{name}` placeholders, `{{`/`}}` literal braces). Anything a format can say
 //! that the model cannot becomes a raw value or a passthrough `extra`, so a round trip through the
@@ -10,12 +11,14 @@
 mod android;
 mod arb;
 mod hint;
+mod i18next;
 mod icu;
 mod json;
 mod locales;
 mod names;
 mod ojson;
 mod printf;
+mod sheet;
 mod xcstrings;
 
 use serde::{Deserialize, Serialize};
@@ -34,7 +37,8 @@ pub struct InFile {
 /// A file to write. `path` is relative to the export destination folder, `/`-separated:
 /// iOS `<Namespace>.xcstrings`; Android and KMP `values[-qualifier]/<namespace>.xml` (the
 /// destination is the `res` or `composeResources` folder); Flutter `<namespace>_<locale>.arb`;
-/// JSON `<locale>.json` or `<locale>/<namespace>.json`.
+/// JSON and Web `<locale>.json` (namespace [`JSON_DEFAULT_NAMESPACE`]) or
+/// `<locale>/<namespace>.json`; Sheet `strings.csv` or `strings.xlsx`.
 #[derive(Clone, Debug, PartialEq)]
 pub struct OutFile {
     pub path: String,
@@ -44,8 +48,9 @@ pub struct OutFile {
 /// One string table (namespace) for one platform, all locales.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Catalog {
-    /// File stem: `Localizable` (iOS), `strings` (Android/KMP), `app` (`app_en.arb`). JSON with the
-    /// single-file layout (`<locale>.json`) uses [`JSON_DEFAULT_NAMESPACE`].
+    /// File stem: `Localizable` (iOS), `strings` (Android/KMP), `app` (`app_en.arb`). JSON and Web
+    /// with the single-file layout (`<locale>.json`) use [`JSON_DEFAULT_NAMESPACE`]. Sheet: the
+    /// `namespace` column (the file stem when it is missing or empty).
     pub namespace: String,
     /// Canonical BCP 47 source locale when the file states it (or the import options give it).
     pub source_locale: Option<String>,
@@ -89,7 +94,7 @@ pub struct Cell {
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct ImportOptions {
     /// The locale of Android's and KMP's default `values/` folder (required when one exists), and
-    /// the source locale for ARB and JSON, which do not state it.
+    /// the source locale for ARB, JSON, Web and Sheet, which do not state it.
     pub source_locale: Option<String>,
 }
 
@@ -99,8 +104,8 @@ pub struct ImportResult {
     pub warnings: Vec<Warning>,
 }
 
-/// JSON export options. `indent` is the number of spaces per level; `0` writes minified JSON.
-/// Files always end with a newline.
+/// JSON and Web export options. `indent` is the number of spaces per level; `0` writes minified
+/// JSON. Files always end with a newline.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct JsonOptions {
     pub nested: bool,
@@ -116,12 +121,29 @@ impl Default for JsonOptions {
     }
 }
 
+/// The file type a spreadsheet export writes. Import reads `.csv`, `.xlsx`, `.xls` and `.ods`.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum SheetFormat {
+    Csv,
+    #[default]
+    Xlsx,
+}
+
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct SheetOptions {
+    pub format: SheetFormat,
+    /// Worksheet name in an XLSX file (the project's name); `Strings` when empty.
+    pub title: String,
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub struct ExportOptions {
     pub source_locale: String,
     /// Locales to write; cells of other locales are ignored. Missing cells are not written.
     pub locales: Vec<String>,
     pub json: JsonOptions,
+    pub sheet: SheetOptions,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -164,8 +186,15 @@ pub enum FormatError {
     InvalidLocale(String),
 }
 
-/// Namespace given to a JSON catalog that uses the single-file layout (`<locale>.json`).
+/// Namespace given to a JSON or Web catalog that uses the single-file layout (`<locale>.json`).
 pub const JSON_DEFAULT_NAMESPACE: &str = "messages";
+
+/// i18next's default namespace, used for Web files when a project has a single namespace
+/// (`<locale>/translation.json`).
+pub const WEB_DEFAULT_NAMESPACE: &str = "translation";
+
+/// File name (without extension) of a spreadsheet export.
+pub const SHEET_FILE_STEM: &str = sheet::FILE_STEM;
 
 /// Whether the shell should read `path` (relative to the picked folder) when importing `platform`.
 pub fn is_candidate(platform: Platform, path: &str) -> bool {
@@ -174,7 +203,8 @@ pub fn is_candidate(platform: Platform, path: &str) -> bool {
         Platform::Android => android::is_candidate(path, android::Dialect::Android),
         Platform::Kmp => android::is_candidate(path, android::Dialect::Compose),
         Platform::Flutter => arb::is_candidate(path),
-        Platform::Json => json::is_candidate(path),
+        Platform::Json | Platform::Web => json::is_candidate(path),
+        Platform::Sheet => sheet::is_candidate(path),
     }
 }
 
@@ -203,7 +233,9 @@ pub fn import(
             android::import(android::Dialect::Compose, &files, source.as_deref(), &mut w)?
         }
         Platform::Flutter => arb::import(&files, source.as_deref(), &mut w),
-        Platform::Json => json::import(&files, source.as_deref(), &mut w),
+        Platform::Json => json::import(json::Dialect::Icu, &files, source.as_deref(), &mut w),
+        Platform::Web => json::import(json::Dialect::I18next, &files, source.as_deref(), &mut w),
+        Platform::Sheet => sheet::import(&files, source.as_deref(), &mut w),
     };
     catalogs.sort_by(|a, b| a.namespace.cmp(&b.namespace));
     // Keep the file's own name when the platform's default transform would change it.
@@ -252,7 +284,9 @@ pub fn export(platform: Platform, catalogs: &[Catalog], opts: &ExportOptions) ->
         Platform::Android => android::export(android::Dialect::Android, catalogs, &opts, &mut w),
         Platform::Kmp => android::export(android::Dialect::Compose, catalogs, &opts, &mut w),
         Platform::Flutter => arb::export(catalogs, &opts, &mut w),
-        Platform::Json => json::export(catalogs, &opts, &mut w),
+        Platform::Json => json::export(json::Dialect::Icu, catalogs, &opts, &mut w),
+        Platform::Web => json::export(json::Dialect::I18next, catalogs, &opts, &mut w),
+        Platform::Sheet => sheet::export(catalogs, &opts, &mut w),
     };
     ExportResult { files, warnings: w }
 }
