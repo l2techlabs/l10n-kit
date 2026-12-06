@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/icon.png" width="128" height="128" alt="L10nKit app icon" /></p>
+
 <h1 align="center">L10nKit</h1>
 
 <p align="center">

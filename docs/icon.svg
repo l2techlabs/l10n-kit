@@ -1,0 +1,11 @@
+<!-- Source for icon.png (rendered at 512×512 in Chrome on macOS; the glyphs use system fonts). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3f7dff"/><stop offset="1" stop-color="#1b2f9e"/></linearGradient>
+  </defs>
+  <rect x="16" y="16" width="480" height="480" rx="108" fill="url(#bg)"/>
+  <rect x="196" y="88" width="236" height="196" rx="44" fill="#ffffff" fill-opacity="0.26"/>
+  <text x="314" y="226" text-anchor="middle" font-family="'Hiragino Sans','Hiragino Kaku Gothic ProN','Noto Sans CJK JP','Yu Gothic',sans-serif" font-size="120" font-weight="700" fill="#ffffff">あ</text>
+  <rect x="80" y="212" width="268" height="212" rx="48" fill="#ffffff"/>
+  <text x="214" y="362" text-anchor="middle" font-family="ui-monospace,'SF Mono',Menlo,Consolas,monospace" font-size="112" font-weight="700" fill="#1b2f9e" letter-spacing="-6">{A}</text>
+</svg>

@@ -14,17 +14,18 @@ export function useRows(params: RowsParams) {
   const cache = useRef(new PageCache<Row_Serialize>()).current
   const [version, bump] = useReducer((x: number) => x + 1, 0)
   const sig = signatureOf(params)
-  const paramsRef = useRef(params)
+  // The query that belongs to `sig`. It must not come from a ref updated in an effect: the table (a
+  // child) calls `ensure` from its own effect, which runs before this hook's effects, and would fetch
+  // the previous query's rows into the new signature's cache.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- `sig` is the value identity of `params`
+  const query = useMemo(() => params, [sig])
   const range = useRef({ start: 0, end: 60 })
   const lastTotal = useRef(0)
-  useEffect(() => {
-    paramsRef.current = params
-  })
 
   const ensure = useCallback(
     (start: number, end: number) => {
       range.current = { start, end }
-      const q = paramsRef.current
+      const q = query
       const wanted = cache.total(sig) == null ? [0] : cache.missing(sig, start, end)
       for (const page of wanted) {
         if (cache.has(sig, page)) continue
@@ -55,7 +56,7 @@ export function useRows(params: RowsParams) {
           )
       }
     },
-    [cache, sig],
+    [cache, sig, query],
   )
   const ensureRef = useRef(ensure)
   useEffect(() => {

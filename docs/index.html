@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>L10nKit — local-first localization manager for mobile teams</title>
+    <meta
+      name="description"
+      content="A free, local-first localization manager for mobile teams. Import iOS String Catalogs, Android strings.xml, Compose Multiplatform resources, Flutter .arb and JSON, translate with your own AI key, and export only the platforms you pick. No server, no account. An offline alternative to POEditor and Lokalise for macOS, Windows and Linux."
+    />
+    <meta name="theme-color" content="#2b58d6" />
+    <link rel="icon" type="image/png" href="icon.png" />
+    <link rel="apple-touch-icon" href="icon.png" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="L10nKit — local-first localization manager for mobile teams" />
+    <meta property="og:description" content="An offline alternative to POEditor and Lokalise for iOS, Android, Kotlin Multiplatform and Flutter. No server, no account. Free and open source." />
+    <meta property="og:url" content="https://l2techlabs.github.io/l10n-kit/" />
+    <meta property="og:image" content="https://l2techlabs.github.io/l10n-kit/social-preview.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script>
+      // Pick light or dark before the first paint: the saved choice, else the system setting.
+      ;(() => {
+        let saved = null
+        try {
+          saved = localStorage.getItem('theme')
+        } catch {}
+        const dark = saved ? saved === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches
+        document.documentElement.classList.toggle('dark', dark)
+      })()
+    </script>
+    <link rel="stylesheet" href="site.css" />
+    <style>
+      html { scroll-behavior: smooth; }
+      body { background: #f6f9ff; }
+      html.dark body { background: #050c29; }
+      html { color-scheme: light; }
+      html.dark { color-scheme: dark; }
+      .hero-bg {
+        background:
+          radial-gradient(60% 50% at 85% 10%, rgb(255 255 255 / 0.12) 0%, transparent 60%),
+          radial-gradient(110% 130% at 10% 0%, #3f7dff 0%, #1b2f9e 50%, #101e5b 85%, #050c29 100%);
+      }
+      .float { animation: float 6s ease-in-out infinite; }
+      @keyframes float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .float { animation: none; }
+        *, *::before, *::after { transition-duration: 0.01ms !important; }
+      }
+    </style>
+  </head>
+
+  <body class="font-sans text-neutral-900 antialiased selection:bg-brand-400/40 dark:text-white">
+    <!-- Hero -->
+    <header class="hero-bg relative overflow-hidden text-white">
+      <nav class="mx-auto flex max-w-6xl items-center justify-between px-4 py-5 sm:px-6">
+        <a href="#" class="flex items-center gap-2.5 font-semibold tracking-tight">
+          <img src="icon.png" alt="" class="size-9" width="36" height="36" />
+          <span class="text-lg">L10nKit</span>
+        </a>
+        <div class="flex items-center gap-1 text-sm text-white/80 sm:gap-2">
+          <a href="#features" class="hidden rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white sm:block">Features</a>
+          <a href="#safety" class="hidden rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white md:block">Safety</a>
+          <a href="#install" class="hidden rounded-full px-3 py-1.5 hover:bg-white/10 hover:text-white sm:block">Install</a>
+          <button
+            type="button"
+            data-theme-toggle
+            aria-label="Switch to dark theme"
+            class="glass flex size-8 items-center justify-center rounded-full text-white hover:bg-white/15"
+          >
+            <svg class="size-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+            <svg class="hidden size-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <a
+            href="https://github.com/l2techlabs/l10n-kit"
+            class="glass flex items-center gap-2 rounded-full px-3.5 py-1.5 font-medium text-white hover:bg-white/15"
+          >
+            <svg class="size-4" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+            </svg>
+            GitHub
+          </a>
+        </div>
+      </nav>
+
+      <div class="mx-auto max-w-6xl px-4 pt-10 pb-16 text-center sm:px-6 sm:pt-16">
+        <img
+          src="icon.png"
+          alt="L10nKit app icon"
+          width="160"
+          height="160"
+          class="float mx-auto size-32 drop-shadow-[0_24px_40px_rgba(5,12,41,0.55)] sm:size-40"
+        />
+        <a
+          href="https://github.com/l2techlabs/l10n-kit/releases/latest"
+          class="glass mt-6 inline-flex items-center gap-2 rounded-full px-3.5 py-1 text-xs font-medium text-white/90 hover:bg-white/15"
+        >
+          <span class="rounded-full bg-white px-2 py-px text-[10px] font-bold text-brand-700" data-release-pill>SOON</span>
+          <span data-release-line>First release coming soon · macOS, Windows &amp; Linux →</span>
+        </a>
+        <p class="mt-5 text-sm font-semibold tracking-[0.2em] text-brand-200 uppercase">L10nKit</p>
+        <h1 class="mx-auto mt-3 max-w-4xl text-4xl leading-[1.08] font-extrabold tracking-tight text-balance sm:text-6xl">
+          A free, local-first localization manager for <span class="text-brand-200">mobile teams</span>
+        </h1>
+        <p class="mx-auto mt-5 max-w-2xl text-lg text-pretty text-white/80">
+          An offline alternative to POEditor and Lokalise for iOS, Android, Kotlin Multiplatform and Flutter. No server, no account: your strings stay on your machine and in a folder you choose.
+        </p>
+
+        <ul class="mx-auto mt-8 flex max-w-2xl flex-wrap justify-center gap-2.5" aria-label="Supported formats and features">
+          <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">iOS .xcstrings</li>
+          <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">Android strings.xml</li>
+          <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">Compose Multiplatform</li>
+          <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">Flutter .arb</li>
+          <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">JSON</li>
+          <li class="glass rounded-full px-4 py-1.5 text-sm font-medium">+ your own AI key</li>
+        </ul>
+
+        <div class="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <div class="relative inline-flex w-full rounded-2xl bg-white text-left text-brand-700 shadow-[0_12px_40px_rgba(5,12,41,0.45)] sm:w-auto" data-download>
+            <a
+              href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-arm64.dmg"
+              data-dl-primary
+              class="inline-flex flex-1 items-center justify-center gap-2.5 rounded-l-2xl py-3 pr-5 pl-7 transition hover:bg-brand-50 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white/50"
+            >
+              <svg class="size-5 shrink-0" data-os-icon="mac" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+              <svg class="hidden size-5 shrink-0" data-os-icon="win" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 3.5 9.8 2.1v9.4H0zm11-1.6L24 0v11.5H11zM0 12.5h9.8v9.4L0 20.5zm11 0h13V24l-13-1.9z"/></svg>
+              <svg class="hidden size-5 shrink-0" data-os-icon="linux" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+              <span class="flex flex-col items-start leading-tight">
+                <span class="text-base font-semibold" data-dl-title>Download for macOS</span>
+                <span class="text-xs font-medium text-brand-600/80" data-dl-label>Apple Silicon (M1 and later)</span>
+              </span>
+            </a>
+            <button
+              type="button"
+              data-dl-toggle
+              aria-expanded="false"
+              aria-controls="dl-menu-hero"
+              aria-label="All downloads"
+              class="flex items-center rounded-r-2xl border-l border-brand-200 px-3.5 transition hover:bg-brand-50 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white/50"
+            >
+              <svg class="size-4 transition-[rotate]" data-dl-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+              </svg>
+            </button>
+            <div
+              id="dl-menu-hero"
+              data-dl-menu
+              hidden
+              class="absolute top-full right-0 z-20 mt-2 max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl bg-white p-1.5 text-sm text-neutral-800 shadow-2xl ring-1 ring-black/10"
+            >
+              <div class="px-3 pt-2 pb-1 text-[10px] font-bold tracking-wider text-neutral-400 uppercase">macOS</div>
+              <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-arm64.dmg" data-build="mac-arm64" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                <span><span class="block font-semibold">Apple Silicon</span><span class="text-xs text-neutral-500">M1 and later · .dmg</span></span>
+                <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+              </a>
+              <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-x64.dmg" data-build="mac-x64" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                <span><span class="block font-semibold">Intel</span><span class="text-xs text-neutral-500">Intel-based Macs · .dmg</span></span>
+                <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+              </a>
+              <div class="px-3 pt-2 pb-1 text-[10px] font-bold tracking-wider text-neutral-400 uppercase">Windows</div>
+              <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-Setup.exe" data-build="win" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                <span><span class="block font-semibold">Installer</span><span class="text-xs text-neutral-500">Windows 10/11 · x64 · .exe</span></span>
+                <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+              </a>
+              <div class="px-3 pt-2 pb-1 text-[10px] font-bold tracking-wider text-neutral-400 uppercase">Linux</div>
+              <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-x86_64.AppImage" data-build="linux-x64" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                <span><span class="block font-semibold">AppImage · x64</span><span class="text-xs text-neutral-500">Runs on most distros</span></span>
+                <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+              </a>
+              <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-amd64.deb" data-build="linux-deb-x64" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                <span><span class="block font-semibold">.deb · x64</span><span class="text-xs text-neutral-500">Debian, Ubuntu, Mint…</span></span>
+                <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+              </a>
+              <div class="my-1 border-t border-black/10"></div>
+              <a href="https://github.com/l2techlabs/l10n-kit/releases/latest" class="block rounded-lg px-3 py-2 text-xs text-neutral-600 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                Checksums, provenance &amp; release notes →
+              </a>
+            </div>
+          </div>
+          <a
+            href="https://github.com/l2techlabs/l10n-kit"
+            class="glass inline-flex w-full items-center justify-center gap-2.5 rounded-2xl px-7 py-4 text-base font-semibold text-white transition hover:-translate-y-0.5 hover:bg-white/15 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-white/50 sm:w-auto"
+          >
+            <svg class="size-5" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+              <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+            </svg>
+            View on GitHub
+          </a>
+        </div>
+        <p class="mt-4 text-sm text-white/65" data-dl-hint>Free &amp; open source · macOS, Windows &amp; Linux · MIT licensed</p>
+
+        <div class="relative mx-auto mt-14 max-w-5xl">
+          <div class="absolute -inset-x-10 -bottom-10 top-10 rounded-[3rem] bg-brand-400/30 blur-3xl" aria-hidden="true"></div>
+          <img
+            src="screenshot-editor-light.jpg"
+            alt="L10nKit editor: a table of keys with English source and German target columns, status chips such as missing, AI draft, no translate, outdated and conflict, a sidebar of namespaces with per-locale progress, and an inspector showing every translation, placeholders and target platforms"
+            width="1440"
+            height="900"
+            class="relative w-full rounded-2xl ring-1 ring-white/15 shadow-2xl dark:hidden"
+          />
+          <img
+            src="screenshot-editor.jpg"
+            alt="L10nKit editor: a table of keys with English source and German target columns, status chips such as missing, AI draft, no translate, outdated and conflict, a sidebar of namespaces with per-locale progress, and an inspector showing every translation, placeholders and target platforms"
+            width="1440"
+            height="900"
+            class="relative w-full rounded-2xl ring-1 ring-white/15 shadow-2xl hidden dark:block"
+          />
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Feature summary -->
+      <section id="features" class="mx-auto max-w-6xl scroll-mt-8 px-4 py-20 sm:px-6 sm:py-28">
+        <div class="mx-auto max-w-2xl text-center">
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Your strings, your folder, your AI key</h2>
+          <p class="mt-4 text-lg text-neutral-600 dark:text-white/70">
+            L10nKit imports the string files your apps already use, lets you edit and translate them in one fast table, and exports only the platforms you pick. There’s no server to sign up for and nothing to host.
+          </p>
+        </div>
+
+        <div class="mt-14 grid gap-5 md:grid-cols-3">
+          <article class="rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-7">
+            <div class="flex size-12 items-center justify-center rounded-2xl bg-brand-500/12 dark:bg-brand-500/25 text-brand-600 dark:text-brand-200 ring-1 ring-brand-300/30"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg></div>
+            <h3 class="mt-5 text-xl font-semibold">Mobile formats first</h3>
+            <p class="mt-2 leading-relaxed text-neutral-600 dark:text-white/70">iOS String Catalogs (<code class="font-mono text-brand-600 dark:text-brand-200">.xcstrings</code>), Android <code class="font-mono text-brand-600 dark:text-brand-200">strings.xml</code>, Compose Multiplatform resources, Flutter <code class="font-mono text-brand-600 dark:text-brand-200">.arb</code> and JSON, nested or flat. Round trips are byte-exact.</p>
+          </article>
+          <article class="rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-7">
+            <div class="flex size-12 items-center justify-center rounded-2xl bg-brand-500/12 dark:bg-brand-500/25 text-brand-600 dark:text-brand-200 ring-1 ring-brand-300/30"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg></div>
+            <h3 class="mt-5 text-xl font-semibold">Bring your own AI key</h3>
+            <p class="mt-2 leading-relaxed text-neutral-600 dark:text-white/70">Translate missing strings with OpenAI, OpenRouter or a local Ollama model. Keys stay in your OS keychain, and every result lands as an <em>AI draft</em> for you to review.</p>
+          </article>
+          <article class="rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-7">
+            <div class="flex size-12 items-center justify-center rounded-2xl bg-brand-500/12 dark:bg-brand-500/25 text-brand-600 dark:text-brand-200 ring-1 ring-brand-300/30"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 13h6m0 0-2-2m2 2-2 2"/></svg></div>
+            <h3 class="mt-5 text-xl font-semibold">Sync through your own folder</h3>
+            <p class="mt-2 leading-relaxed text-neutral-600 dark:text-white/70">Share a project through Google Drive, OneDrive, Dropbox or Git, with conflict badges instead of lost edits. <span class="whitespace-nowrap rounded-full bg-amber-400/15 px-2 py-0.5 text-xs font-semibold text-amber-800 dark:text-amber-200">Experimental in v0.1</span></p>
+          </article>
+        </div>
+      </section>
+
+      <!-- Feature detail rows -->
+      <section class="mx-auto max-w-6xl space-y-24 px-4 pb-24 sm:px-6 sm:pb-32">
+        <div class="grid items-center gap-10 lg:grid-cols-5">
+          <div class="lg:col-span-2">
+            <p class="text-sm font-semibold tracking-widest text-brand-600 dark:text-brand-300 uppercase">Edit</p>
+            <h3 class="mt-3 text-3xl font-bold tracking-tight">One fast table for every locale</h3>
+            <ul class="mt-5 space-y-3 text-neutral-700 dark:text-white/75">
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Key, source and target side by side, with an inspector for every locale, plurals, description and history.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Filter by missing, AI draft, outdated, conflict or reviewed. Namespaces and each locale’s progress sit in the sidebar.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Built for big apps: filter and search <strong class="text-neutral-900 dark:text-white">50,000 keys × 30 locales</strong> in under 150 ms.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Keyboard first: <kbd class="font-mono text-brand-600 dark:text-brand-200">Enter</kbd> edits, <kbd class="font-mono text-brand-600 dark:text-brand-200">Tab</kbd> saves and moves on, <kbd class="font-mono text-brand-600 dark:text-brand-200">⌘/Ctrl+Enter</kbd> marks reviewed. Undo and redo work everywhere.</span></li>
+            </ul>
+          </div>
+          <img
+            src="screenshot-editor-light.jpg"
+            alt="L10nKit editor: a table of keys with English source and German target columns, status chips such as missing, AI draft, no translate, outdated and conflict, a sidebar of namespaces with per-locale progress, and an inspector showing every translation, placeholders and target platforms"
+            width="1440"
+            height="900"
+            loading="lazy"
+            class="w-full rounded-2xl shadow-2xl ring-1 ring-brand-900/10 dark:ring-white/10 lg:col-span-3 dark:hidden"
+          />
+          <img
+            src="screenshot-editor.jpg"
+            alt="L10nKit editor: a table of keys with English source and German target columns, status chips such as missing, AI draft, no translate, outdated and conflict, a sidebar of namespaces with per-locale progress, and an inspector showing every translation, placeholders and target platforms"
+            width="1440"
+            height="900"
+            loading="lazy"
+            class="w-full rounded-2xl shadow-2xl ring-1 ring-brand-900/10 dark:ring-white/10 lg:col-span-3 hidden dark:block"
+          />
+        </div>
+
+        <div class="grid items-center gap-10 lg:grid-cols-5">
+          <img
+            src="screenshot-import-light.jpg"
+            alt="L10nKit Import dialog with Android chosen in the platform picker and a Template saved confirmation listing the sample strings.xml files and a README"
+            width="1440"
+            height="900"
+            loading="lazy"
+            class="order-last w-full rounded-2xl shadow-2xl ring-1 ring-brand-900/10 dark:ring-white/10 lg:order-first lg:col-span-3 dark:hidden"
+          />
+          <img
+            src="screenshot-import.jpg"
+            alt="L10nKit Import dialog with Android chosen in the platform picker and a Template saved confirmation listing the sample strings.xml files and a README"
+            width="1440"
+            height="900"
+            loading="lazy"
+            class="order-last w-full rounded-2xl shadow-2xl ring-1 ring-brand-900/10 dark:ring-white/10 lg:order-first lg:col-span-3 hidden dark:block"
+          />
+          <div class="lg:col-span-2">
+            <p class="text-sm font-semibold tracking-widest text-brand-600 dark:text-brand-300 uppercase">Import</p>
+            <h3 class="mt-3 text-3xl font-bold tracking-tight">Bring in the files you already have</h3>
+            <ul class="mt-5 space-y-3 text-neutral-700 dark:text-white/75">
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Pick a platform and files, preview the new keys, changed values and new locales, then apply in one step you can undo.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>One project can feed several platforms. Placeholders are stored in a neutral form, so <code class="font-mono text-brand-600 dark:text-brand-200">%@</code>, <code class="font-mono text-brand-600 dark:text-brand-200">%1$s</code> and <code class="font-mono text-brand-600 dark:text-brand-200">{name}</code> all line up.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Import never deletes keys that are missing from a file.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Starting fresh? <strong class="text-neutral-900 dark:text-white">Download template</strong> saves sample files for each platform, plus a README on where they go.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="grid items-center gap-10 lg:grid-cols-5">
+          <div class="lg:col-span-2">
+            <p class="text-sm font-semibold tracking-widest text-brand-600 dark:text-brand-300 uppercase">Translate</p>
+            <h3 class="mt-3 text-3xl font-bold tracking-tight">AI drafts you review, with your own key</h3>
+            <ul class="mt-5 space-y-3 text-neutral-700 dark:text-white/75">
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Works with any OpenAI-compatible API: presets for OpenAI, OpenRouter and Ollama. Pick any model you like.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Your API key lives in the OS keychain. It never goes into project files or logs. Ollama runs locally and needs no key.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Descriptions and your glossary, including do-not-translate terms, go into the prompt.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Output is checked for matching placeholders and the plural forms each language needs; anything that fails stays missing, with the reason. Results land as <strong class="text-neutral-900 dark:text-white">AI draft</strong>, never as reviewed.</span></li>
+            </ul>
+          </div>
+          <img
+            src="screenshot-translate-light.jpg"
+            alt="L10nKit Translate with AI dialog after a run: 58 strings written as AI drafts and 2 left missing, one for a placeholder mismatch and one for a missing plural category"
+            width="1440"
+            height="900"
+            loading="lazy"
+            class="w-full rounded-2xl shadow-2xl ring-1 ring-brand-900/10 dark:ring-white/10 lg:col-span-3 dark:hidden"
+          />
+          <img
+            src="screenshot-translate.jpg"
+            alt="L10nKit Translate with AI dialog after a run: 58 strings written as AI drafts and 2 left missing, one for a placeholder mismatch and one for a missing plural category"
+            width="1440"
+            height="900"
+            loading="lazy"
+            class="w-full rounded-2xl shadow-2xl ring-1 ring-brand-900/10 dark:ring-white/10 lg:col-span-3 hidden dark:block"
+          />
+        </div>
+
+        <div class="grid items-center gap-10 lg:grid-cols-5">
+          <img
+            src="screenshot-export-light.jpg"
+            alt="L10nKit Export dialog with iOS and Android ticked, a destination folder and an Include AI drafts switch for each, and the locales to export"
+            width="1440"
+            height="900"
+            loading="lazy"
+            class="order-last w-full rounded-2xl shadow-2xl ring-1 ring-brand-900/10 dark:ring-white/10 lg:order-first lg:col-span-3 dark:hidden"
+          />
+          <img
+            src="screenshot-export.jpg"
+            alt="L10nKit Export dialog with iOS and Android ticked, a destination folder and an Include AI drafts switch for each, and the locales to export"
+            width="1440"
+            height="900"
+            loading="lazy"
+            class="order-last w-full rounded-2xl shadow-2xl ring-1 ring-brand-900/10 dark:ring-white/10 lg:order-first lg:col-span-3 hidden dark:block"
+          />
+          <div class="lg:col-span-2">
+            <p class="text-sm font-semibold tracking-widest text-brand-600 dark:text-brand-300 uppercase">Export</p>
+            <h3 class="mt-3 text-3xl font-bold tracking-tight">Export only what you pick</h3>
+            <ul class="mt-5 space-y-3 text-neutral-700 dark:text-white/75">
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Tick the platforms and locales you need and choose where each platform goes. Nothing is written until you do.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Decide per platform whether unreviewed <strong class="text-neutral-900 dark:text-white">AI drafts</strong> ship or stay behind.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Placeholders and plurals are converted for each platform, and keys keep their order so diffs stay small.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Your <code class="font-mono text-brand-600 dark:text-brand-200">Localizable.xcstrings</code> and <code class="font-mono text-brand-600 dark:text-brand-200">strings.xml</code> are never edited in place: they change only when you export.</span></li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- How team sync works -->
+        <div class="grid items-center gap-10 lg:grid-cols-5">
+          <div class="lg:col-span-2">
+            <p class="text-sm font-semibold tracking-widest text-brand-600 dark:text-brand-300 uppercase">Team sync · experimental</p>
+            <h3 class="mt-3 text-3xl font-bold tracking-tight">Share a folder, not a server</h3>
+            <ul class="mt-5 space-y-3 text-neutral-700 dark:text-white/75">
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>A project is a folder named <code class="font-mono text-brand-600 dark:text-brand-200">&lt;Name&gt;.l10nkit</code>. Put it anywhere, including a synced cloud folder.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Each device adds its edits as new files and never changes them, so cloud clients don’t make “conflicted copies”.</span></li>
+              <li class="flex gap-3"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-300"></span><span>Two people edit the same string? The later edit shows, the cell gets a <strong class="text-neutral-900 dark:text-white">conflict</strong> badge, and the other version is one click away.</span></li>
+            </ul>
+          </div>
+          <div class="min-w-0 rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5 sm:p-7 lg:col-span-3">
+            <pre class="overflow-x-auto rounded-xl bg-brand-50 dark:bg-black/40 px-4 py-4 font-mono text-[13px] leading-relaxed ring-1 ring-brand-900/10 dark:ring-white/10"><code><span class="text-brand-600 dark:text-brand-200">MyApp.l10nkit/</span>
+  project.json                       <span class="text-neutral-500 dark:text-white/45">written once</span>
+  changes/&lt;device-id&gt;/&lt;stamp&gt;.jsonl  <span class="text-neutral-500 dark:text-white/45">one folder per device</span></code></pre>
+            <p class="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-white/65">
+              Every app builds its own search index from these files, in its app-data folder, never in the shared folder. Works with Google Drive, OneDrive, Dropbox or a Git repository.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Trust -->
+      <section id="safety" class="mx-auto max-w-6xl scroll-mt-8 px-4 pb-24 sm:px-6">
+        <div class="mx-auto max-w-2xl text-center">
+          <h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Is L10nKit safe?</h2>
+          <p class="mt-4 text-lg text-neutral-600 dark:text-white/70">
+            L10nKit isn’t code-signed by Apple or Microsoft (that needs paid developer accounts), so your system warns once. Instead, every release comes with proof you can check yourself.
+          </p>
+        </div>
+        <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <a href="https://github.com/l2techlabs/l10n-kit/attestations" class="group rounded-2xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5 transition hover:border-brand-400/50 dark:hover:border-brand-300/40 hover:bg-brand-50 dark:hover:bg-white/[0.07]">
+            <div class="flex size-10 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-700 dark:text-emerald-300"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 4v5c0 4.5-3 8-7 9-4-1-7-4.5-7-9V7z"/></svg></div>
+            <h3 class="mt-4 font-semibold">Signed build provenance</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-white/65">Cryptographic proof each installer was built by GitHub Actions from the public source, unchanged since (SLSA Build Level 2).</p>
+            <span class="mt-3 inline-block text-sm text-brand-600 dark:text-brand-200 group-hover:underline">See attestations →</span>
+          </a>
+          <a href="https://github.com/l2techlabs/l10n-kit/releases/latest" class="group rounded-2xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5 transition hover:border-brand-400/50 dark:hover:border-brand-300/40 hover:bg-brand-50 dark:hover:bg-white/[0.07]">
+            <div class="flex size-10 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-700 dark:text-emerald-300"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/><path d="M8.5 11l1.8 1.8L14 9"/></svg></div>
+            <h3 class="mt-4 font-semibold">Scanned by ~70 antivirus engines</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-white/65">Every installer is uploaded to VirusTotal when it’s released. Results are linked in the release notes.</p>
+            <span class="mt-3 inline-block text-sm text-brand-600 dark:text-brand-200 group-hover:underline">See the scans →</span>
+          </a>
+          <a href="https://scorecard.dev/viewer/?uri=github.com/l2techlabs/l10n-kit" class="group rounded-2xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5 transition hover:border-brand-400/50 dark:hover:border-brand-300/40 hover:bg-brand-50 dark:hover:bg-white/[0.07]">
+            <div class="flex size-10 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-700 dark:text-emerald-300"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 18l6-6-6-6"/><path d="M8 6l-6 6 6 6"/></svg></div>
+            <h3 class="mt-4 font-semibold">Open source, built in public</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-white/65">All code is public, scanned by CodeQL and rated by the OpenSSF Scorecard. Releases need a maintainer’s approval.</p>
+            <span class="mt-3 inline-block text-sm text-brand-600 dark:text-brand-200 group-hover:underline">See the Scorecard →</span>
+          </a>
+          <a href="https://github.com/l2techlabs/l10n-kit#is-l10nkit-safe" class="group rounded-2xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5 transition hover:border-brand-400/50 dark:hover:border-brand-300/40 hover:bg-brand-50 dark:hover:bg-white/[0.07]">
+            <div class="flex size-10 items-center justify-center rounded-xl bg-emerald-400/15 text-emerald-700 dark:text-emerald-300"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><path d="M3 3l18 18"/></svg></div>
+            <h3 class="mt-4 font-semibold">No tracking</h3>
+            <p class="mt-1.5 text-sm leading-relaxed text-neutral-600 dark:text-white/65">No analytics, no accounts. Updates install only if they’re signed with the L10nKit release key.</p>
+            <span class="mt-3 inline-block text-sm text-brand-600 dark:text-brand-200 group-hover:underline">How to verify →</span>
+          </a>
+        </div>
+
+        <!-- Live evidence for the latest release, read from GitHub's public API -->
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-600 dark:text-white/70">
+          <a href="https://scorecard.dev/viewer/?uri=github.com/l2techlabs/l10n-kit"><img src="https://api.scorecard.dev/projects/github.com/l2techlabs/l10n-kit/badge" alt="OpenSSF Scorecard" height="20" /></a>
+          <a href="https://www.bestpractices.dev/projects/17553"><img src="https://www.bestpractices.dev/projects/17553/badge" alt="OpenSSF Best Practices: passing" height="20" /></a>
+          <a href="https://slsa.dev/spec/v1.0/levels#build-l2"><img src="https://slsa.dev/images/gh-badge-level2.svg" alt="SLSA Build Level 2" height="20" /></a>
+          <span class="border border-brand-900/12 bg-brand-900/5 dark:border-white/16 dark:bg-white/8 rounded-full px-3 py-1">CodeQL code scanning</span>
+          <span class="border border-brand-900/12 bg-brand-900/5 dark:border-white/16 dark:bg-white/8 rounded-full px-3 py-1">Secret scanning with push protection</span>
+          <span class="border border-brand-900/12 bg-brand-900/5 dark:border-white/16 dark:bg-white/8 rounded-full px-3 py-1">Dependabot</span>
+          <span class="border border-brand-900/12 bg-brand-900/5 dark:border-white/16 dark:bg-white/8 rounded-full px-3 py-1">Signed in-app updates</span>
+        </div>
+
+        <div class="mt-10 grid gap-5 lg:grid-cols-5">
+          <div class="min-w-0 rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5 sm:p-6 lg:col-span-3">
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-xl font-semibold">Verify your download</h3>
+              <span class="text-xs text-neutral-500 dark:text-white/55" data-verify-release>Loading the latest release…</span>
+            </div>
+            <p class="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-white/65">
+              After downloading, compare the file’s fingerprint (SHA-256) with the one below. If they match, it’s exactly the file GitHub Actions built.
+            </p>
+            <div class="mt-4 flex items-center justify-between gap-3 rounded-xl bg-brand-50 dark:bg-black/40 px-4 py-3 font-mono text-[13px] ring-1 ring-brand-900/10 dark:ring-white/10">
+              <code class="min-w-0 truncate"><span class="text-brand-600 dark:text-brand-300 select-none">$ </span><span data-verify-cmd>shasum -a 256 ~/Downloads/L10nKit-arm64.dmg</span></code>
+              <button type="button" data-copy-from="[data-verify-cmd]" class="shrink-0 rounded-md px-2 py-1 font-sans text-xs font-medium text-neutral-600 dark:text-white/70 hover:bg-brand-900/5 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white">Copy</button>
+            </div>
+            <div class="mt-4 overflow-x-auto">
+              <table class="w-full text-left text-sm max-sm:block sm:min-w-[34rem]">
+                <thead class="text-[11px] tracking-wide text-neutral-500 dark:text-white/45 uppercase max-sm:hidden">
+                  <tr><th class="py-2 pr-3 font-semibold">File</th><th class="py-2 pr-3 font-semibold">SHA-256</th><th class="py-2 font-semibold">Antivirus scan</th></tr>
+                </thead>
+                <tbody data-verify-rows class="divide-y divide-brand-900/10 dark:divide-white/10 max-sm:block">
+                  <tr><td colspan="3" class="py-3 text-neutral-500 dark:text-white/55">Checksums are in <code class="font-mono">SHA256SUMS.txt</code> in the <a class="text-brand-600 dark:text-brand-200 underline" href="https://github.com/l2techlabs/l10n-kit/releases/latest">latest release</a>.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="mt-4 text-xs leading-relaxed text-neutral-500 dark:text-white/50">
+              Advanced: every file also has a signed provenance attestation. Check it with
+              <code class="font-mono text-brand-600 dark:text-brand-200">gh attestation verify &lt;file&gt; --repo l2techlabs/l10n-kit</code>.
+            </p>
+          </div>
+
+          <div class="min-w-0 rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-5 sm:p-6 lg:col-span-2">
+            <h3 class="text-xl font-semibold">What L10nKit connects to</h3>
+            <p class="mt-2 text-sm text-neutral-600 dark:text-white/65">No analytics, no accounts, no tracking. Only these, and only to do its job:</p>
+            <ul class="mt-4 space-y-3 text-sm">
+              <li><span class="font-medium">The AI provider you configure</span><span class="block text-neutral-500 dark:text-white/55">Only when you translate, and only the strings being translated. With Ollama, that stays on your computer.</span></li>
+              <li><span class="font-medium">GitHub Releases</span><span class="block text-neutral-500 dark:text-white/55">Update checks, and downloading signed updates.</span></li>
+            </ul>
+            <p class="mt-4 text-xs leading-relaxed text-neutral-500 dark:text-white/50">The same list is in the app under <em>Settings → About</em>. Editing, import and export run entirely on your computer. Team sync is done by your own cloud client or Git, not by L10nKit.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Install -->
+      <section id="install" class="scroll-mt-8 border-t border-brand-900/10 dark:border-white/10 bg-gradient-to-b from-brand-50 dark:from-brand-900/60 to-white dark:to-brand-950">
+        <div class="mx-auto max-w-4xl px-4 py-20 sm:px-6 sm:py-28">
+          <h2 class="text-center text-3xl font-bold tracking-tight sm:text-4xl">Get started in two steps</h2>
+
+          <ol class="mt-12 grid gap-5 md:grid-cols-2">
+            <li class="min-w-0 rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-7">
+              <span class="flex size-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">1</span>
+              <h3 class="mt-4 text-lg font-semibold">Download &amp; open L10nKit</h3>
+              <p class="mt-1.5 text-neutral-600 dark:text-white/70">
+                macOS: drag L10nKit into Applications. Windows: run the installer. Linux: make the AppImage executable and run it, or install the <code class="font-mono text-brand-600 dark:text-brand-200">.deb</code>.
+              </p>
+              <p class="mt-3 rounded-xl bg-amber-400/10 px-4 py-3 text-sm text-amber-900 dark:text-amber-100 ring-1 ring-amber-500/30 dark:ring-amber-300/25">
+                <strong>First launch:</strong> builds aren’t code-signed, so you’ll see a warning once. <strong>macOS 15+:</strong> click Done, then System Settings → Privacy &amp; Security → <strong>Open Anyway</strong>. <strong>macOS 14 and earlier:</strong> right-click the app → <strong>Open</strong>. <strong>Windows:</strong> More info → <strong>Run anyway</strong>.
+              </p>
+              <p class="mt-4 text-sm text-neutral-500 dark:text-white/55">Prefer Terminal on macOS?</p>
+              <div class="mt-2 flex items-center justify-between gap-3 rounded-xl bg-brand-50 dark:bg-black/40 px-4 py-3 font-mono text-sm ring-1 ring-brand-900/10 dark:ring-white/10">
+                <code class="min-w-0 overflow-x-auto whitespace-nowrap"><span class="text-brand-600 dark:text-brand-300 select-none">$ </span>xattr -dr com.apple.quarantine /Applications/L10nKit.app</code>
+                <button
+                  type="button"
+                  data-copy="xattr -dr com.apple.quarantine /Applications/L10nKit.app"
+                  class="shrink-0 rounded-md px-2 py-1 text-xs font-sans font-medium text-neutral-600 dark:text-white/70 hover:bg-brand-900/5 dark:hover:bg-white/10 hover:text-neutral-900 dark:hover:text-white"
+                >
+                  Copy
+                </button>
+              </div>
+              <p class="mt-2 text-xs text-neutral-500 dark:text-white/50">Linux: if the AppImage won’t start, install <code class="font-mono text-brand-600 dark:text-brand-200">libfuse2</code> or use the <code class="font-mono text-brand-600 dark:text-brand-200">.deb</code>. Linux is supported on a best-effort basis.</p>
+            </li>
+            <li class="min-w-0 rounded-3xl border border-brand-900/10 dark:border-white/10 bg-white dark:bg-white/[0.04] p-7">
+              <span class="flex size-9 items-center justify-center rounded-full bg-brand-600 text-sm font-bold text-white">2</span>
+              <h3 class="mt-4 text-lg font-semibold">Create a project and import</h3>
+              <p class="mt-1.5 text-neutral-600 dark:text-white/70">
+                Create a project in any folder (pick a synced one to share it with your team), then <strong class="text-neutral-900 dark:text-white">Import</strong> your <code class="font-mono text-brand-600 dark:text-brand-200">.xcstrings</code>, <code class="font-mono text-brand-600 dark:text-brand-200">strings.xml</code>, <code class="font-mono text-brand-600 dark:text-brand-200">.arb</code> or JSON files. No files yet? Use <strong class="text-neutral-900 dark:text-white">Download template</strong> in the Import dialog.
+              </p>
+              <p class="mt-3 text-neutral-600 dark:text-white/70">
+                To translate with AI, add an OpenAI, OpenRouter or Ollama profile in Settings. Then edit, translate and <strong class="text-neutral-900 dark:text-white">Export</strong> the platforms you need.
+              </p>
+              <p class="mt-3 text-xs leading-relaxed text-neutral-500 dark:text-white/50">On macOS, after an update the system may ask again for access to your stored API key. Click <strong>Always Allow</strong>.</p>
+            </li>
+          </ol>
+
+          <div class="mt-12 text-center">
+            <div class="relative inline-flex w-full rounded-2xl bg-white text-left text-brand-700 shadow-[0_12px_40px_rgba(5,12,41,0.25)] sm:w-auto" data-download>
+              <a
+                href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-arm64.dmg"
+                data-dl-primary
+                class="inline-flex flex-1 items-center justify-center gap-2.5 rounded-l-2xl py-3 pr-5 pl-7 transition hover:bg-brand-50 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-white/50"
+              >
+                <svg class="size-5 shrink-0" data-os-icon="mac" viewBox="0 0 384 512" fill="currentColor" aria-hidden="true"><path d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"/></svg>
+                <svg class="hidden size-5 shrink-0" data-os-icon="win" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M0 3.5 9.8 2.1v9.4H0zm11-1.6L24 0v11.5H11zM0 12.5h9.8v9.4L0 20.5zm11 0h13V24l-13-1.9z"/></svg>
+                <svg class="hidden size-5 shrink-0" data-os-icon="linux" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 19h16"/></svg>
+                <span class="flex flex-col items-start leading-tight">
+                  <span class="text-base font-semibold" data-dl-title>Download for macOS</span>
+                  <span class="text-xs font-medium text-brand-600/80" data-dl-label>Apple Silicon (M1 and later)</span>
+                </span>
+              </a>
+              <button
+                type="button"
+                data-dl-toggle
+                aria-expanded="false"
+                aria-controls="dl-menu-install"
+                aria-label="All downloads"
+                class="flex items-center rounded-r-2xl border-l border-brand-200 px-3.5 transition hover:bg-brand-50 focus-visible:outline-4 focus-visible:outline-offset-2 focus-visible:outline-brand-500 dark:focus-visible:outline-white/50"
+              >
+                <svg class="size-4 transition-[rotate]" data-dl-chevron viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+                  <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.17l3.71-3.94a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+                </svg>
+              </button>
+              <div
+                id="dl-menu-install"
+                data-dl-menu
+                hidden
+                class="absolute top-full right-0 z-20 mt-2 max-h-[70vh] w-80 max-w-[calc(100vw-2rem)] overflow-y-auto rounded-xl bg-white p-1.5 text-sm text-neutral-800 shadow-2xl ring-1 ring-black/10"
+              >
+                <div class="px-3 pt-2 pb-1 text-[10px] font-bold tracking-wider text-neutral-400 uppercase">macOS</div>
+                <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-arm64.dmg" data-build="mac-arm64" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                  <span><span class="block font-semibold">Apple Silicon</span><span class="text-xs text-neutral-500">M1 and later · .dmg</span></span>
+                  <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+                </a>
+                <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-x64.dmg" data-build="mac-x64" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                  <span><span class="block font-semibold">Intel</span><span class="text-xs text-neutral-500">Intel-based Macs · .dmg</span></span>
+                  <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+                </a>
+                <div class="px-3 pt-2 pb-1 text-[10px] font-bold tracking-wider text-neutral-400 uppercase">Windows</div>
+                <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-Setup.exe" data-build="win" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                  <span><span class="block font-semibold">Installer</span><span class="text-xs text-neutral-500">Windows 10/11 · x64 · .exe</span></span>
+                  <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+                </a>
+                <div class="px-3 pt-2 pb-1 text-[10px] font-bold tracking-wider text-neutral-400 uppercase">Linux</div>
+                <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-x86_64.AppImage" data-build="linux-x64" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                  <span><span class="block font-semibold">AppImage · x64</span><span class="text-xs text-neutral-500">Runs on most distros</span></span>
+                  <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+                </a>
+                <a href="https://github.com/l2techlabs/l10n-kit/releases/latest/download/L10nKit-amd64.deb" data-build="linux-deb-x64" class="flex items-center justify-between gap-3 rounded-lg px-3 py-2 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                  <span><span class="block font-semibold">.deb · x64</span><span class="text-xs text-neutral-500">Debian, Ubuntu, Mint…</span></span>
+                  <span class="hidden shrink-0 rounded-full bg-brand-50 px-2 py-0.5 text-[10px] font-bold whitespace-nowrap text-brand-700 uppercase" data-dl-yours>This device</span>
+                </a>
+                <div class="my-1 border-t border-black/10"></div>
+                <a href="https://github.com/l2techlabs/l10n-kit/releases/latest" class="block rounded-lg px-3 py-2 text-xs text-neutral-600 hover:bg-brand-50 focus-visible:bg-brand-50 focus-visible:outline-none">
+                  Checksums, provenance &amp; release notes →
+                </a>
+              </div>
+            </div>
+            <p class="mt-3 text-sm text-neutral-500 dark:text-white/55">Downloads the right build for your computer. Use ▾ for other platforms and formats. After that, L10nKit installs signed updates from inside the app.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-brand-900/10 dark:border-white/10 bg-brand-50 dark:bg-brand-950">
+      <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 py-8 text-sm text-neutral-500 dark:text-white/55 sm:flex-row sm:px-6">
+        <div class="flex items-center gap-2.5">
+          <img src="icon.png" alt="" class="size-6" width="24" height="24" />
+          <span>L10nKit · MIT License · © 2026 <a href="https://github.com/l2techlabs" class="hover:text-neutral-900 dark:hover:text-white">l2techlabs</a></span>
+        </div>
+        <div class="flex gap-5">
+          <a href="https://github.com/l2techlabs/l10n-kit" class="hover:text-neutral-900 dark:hover:text-white">GitHub</a>
+          <a href="https://github.com/l2techlabs/l10n-kit/releases" class="hover:text-neutral-900 dark:hover:text-white">Releases</a>
+          <a href="https://github.com/l2techlabs/l10n-kit/security/policy" class="hover:text-neutral-900 dark:hover:text-white">Security</a>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      const REPO = 'l2techlabs/l10n-kit'
+      const LATEST = 'https://github.com/' + REPO + '/releases/latest'
+
+      // ---- "Verify your download": latest release checksums + VirusTotal links from GitHub's public API ----
+      ;(async () => {
+        const rowsEl = document.querySelector('[data-verify-rows]')
+        const releaseEl = document.querySelector('[data-verify-release]')
+        const cmdEl = document.querySelector('[data-verify-cmd]')
+        if (!rowsEl) return
+        const ua = navigator.userAgent
+        const os = /Windows/.test(ua) ? 'win' : /Linux|X11/.test(ua) && !/Android/.test(ua) ? 'linux' : 'mac'
+        const exampleFile = os === 'win' ? 'L10nKit-Setup.exe' : os === 'linux' ? 'L10nKit-x86_64.AppImage' : 'L10nKit-arm64.dmg'
+        cmdEl.textContent =
+          os === 'win'
+            ? 'Get-FileHash $HOME\\Downloads\\' + exampleFile + ' -Algorithm SHA256'
+            : (os === 'linux' ? 'sha256sum ~/Downloads/' : 'shasum -a 256 ~/Downloads/') + exampleFile
+        try {
+          const res = await fetch('https://api.github.com/repos/' + REPO + '/releases/latest', {
+            headers: { Accept: 'application/vnd.github+json' }
+          })
+          if (res.status === 404) {
+            releaseEl.textContent = 'No release published yet'
+            return
+          }
+          if (!res.ok) throw new Error('HTTP ' + res.status)
+          const rel = await res.json()
+          document.querySelectorAll('[data-release-pill]').forEach((el) => (el.textContent = 'NEW'))
+          document.querySelectorAll('[data-release-line]').forEach((el) => (el.textContent = rel.tag_name + ' is out · macOS, Windows & Linux →'))
+          const body = rel.body || ''
+          // The VirusTotal table at the end of the release notes links each file by its SHA-256.
+          const scans = new Map(
+            [...body.matchAll(/^\|\s*(\S+)\s*\|\s*\[View scan\]\((https:\/\/www\.virustotal\.com\/gui\/file\/([a-f0-9]{64}))\)/gm)].map((m) => [m[1], m[2]])
+          )
+          // Checksums: GitHub's own asset digest, else the hash in the VirusTotal link.
+          const sums = new Map()
+          for (const a of rel.assets) {
+            const d = /^sha256:([a-f0-9]{64})$/.exec(a.digest || '')
+            const vt = scans.get(a.name)
+            if (d) sums.set(a.name, d[1])
+            else if (vt) sums.set(a.name, vt.slice(-64))
+          }
+          const date = new Date(rel.published_at).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })
+          releaseEl.textContent = 'L10nKit ' + rel.tag_name.replace(/^v/, '') + ' · released ' + date
+          const installers = rel.assets.filter((a) => /\.(dmg|exe|AppImage|deb)$/.test(a.name) && sums.has(a.name))
+          if (!installers.length) throw new Error('no checksums')
+          rowsEl.replaceChildren(
+            ...installers.map((a) => {
+              const tr = document.createElement('tr')
+              // Phones: each file becomes a stacked block instead of a wide row.
+              tr.className = 'max-sm:block max-sm:py-2'
+              const name = document.createElement('td')
+              name.className = 'py-2.5 pr-3 align-top max-sm:block max-sm:py-1 max-sm:pr-0'
+              const link = document.createElement('a')
+              link.href = a.browser_download_url
+              link.textContent = a.name
+              link.className = 'font-medium hover:underline'
+              const size = document.createElement('span')
+              size.className = 'block text-xs text-neutral-500 dark:text-white/45'
+              size.textContent = Math.round(a.size / 1048576) + ' MB'
+              name.append(link, size)
+              const sum = document.createElement('td')
+              sum.className = 'py-2.5 pr-3 align-top max-sm:block max-sm:py-1 max-sm:pr-0'
+              const code = document.createElement('code')
+              code.className = 'font-mono text-[11px] break-all text-neutral-700 dark:text-white/70'
+              code.textContent = sums.get(a.name)
+              const copy = document.createElement('button')
+              copy.type = 'button'
+              copy.className = 'mt-1 block text-xs text-brand-600 hover:underline dark:text-brand-200'
+              copy.textContent = 'Copy'
+              copy.addEventListener('click', async () => {
+                try {
+                  await navigator.clipboard.writeText(sums.get(a.name))
+                  copy.textContent = 'Copied'
+                } catch {
+                  copy.textContent = 'Select and copy'
+                }
+                setTimeout(() => (copy.textContent = 'Copy'), 1600)
+              })
+              sum.append(code, copy)
+              const scan = document.createElement('td')
+              scan.className = 'py-2.5 align-top whitespace-nowrap max-sm:block max-sm:py-1'
+              if (scans.has(a.name)) {
+                const v = document.createElement('a')
+                v.href = scans.get(a.name)
+                v.textContent = 'VirusTotal →'
+                v.className = 'text-brand-600 hover:underline dark:text-brand-200'
+                scan.append(v)
+              } else {
+                scan.textContent = 'Not scanned yet'
+                scan.className += ' text-neutral-500 dark:text-white/45'
+              }
+              tr.append(name, sum, scan)
+              return tr
+            })
+          )
+        } catch {
+          releaseEl.textContent = 'Couldn’t load release details'
+          // Keep the fallback row that links to the release page.
+        }
+      })()
+
+      document.querySelectorAll('[data-copy-from]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const text = document.querySelector(btn.dataset.copyFrom)?.textContent ?? ''
+          try {
+            await navigator.clipboard.writeText(text)
+            btn.textContent = 'Copied'
+          } catch {
+            btn.textContent = 'Press ⌘C'
+          }
+          setTimeout(() => (btn.textContent = 'Copy'), 1600)
+        })
+      })
+
+      // ---- Download buttons: pick the build for this computer, offer the rest in a dropdown ----
+      const BUILDS = {
+        'mac-arm64': ['Download for macOS', 'Apple Silicon (M1 and later)', 'L10nKit-arm64.dmg', 'mac'],
+        'mac-x64': ['Download for macOS', 'Intel Mac', 'L10nKit-x64.dmg', 'mac'],
+        win: ['Download for Windows', 'Windows 10/11 installer', 'L10nKit-Setup.exe', 'win'],
+        'linux-x64': ['Download for Linux', 'AppImage · x64', 'L10nKit-x86_64.AppImage', 'linux']
+      }
+
+      async function detect() {
+        const ua = navigator.userAgent
+        const uad = navigator.userAgentData
+        let os = /Windows/.test(ua) ? 'win' : /Android|iPhone|iPad/.test(ua) ? 'mobile' : /Mac/.test(ua) ? 'mac' : /Linux|X11|CrOS/.test(ua) ? 'linux' : 'mobile'
+        let arch = null
+        // Linux browsers usually name the CPU in the user agent (x86_64 / aarch64); trust that first.
+        if (os === 'linux') arch = /aarch64|arm64|armv8/i.test(ua) ? 'arm64' : /x86_64|amd64/i.test(ua) ? 'x64' : null
+        if (!arch) try {
+          // Chromium browsers report the CPU architecture directly.
+          if (uad && uad.getHighEntropyValues) {
+            const v = await uad.getHighEntropyValues(['architecture', 'platform'])
+            if (v.architecture === 'arm') arch = 'arm64'
+            if (v.architecture === 'x86') arch = 'x64'
+          }
+        } catch {}
+        if (!arch && os === 'mac') {
+          try {
+            // Safari and Firefox don't report it, but an Intel/AMD GPU name means an Intel Mac.
+            const gl = document.createElement('canvas').getContext('webgl')
+            const info = gl && gl.getExtension('WEBGL_debug_renderer_info')
+            const gpu = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : ''
+            if (/intel|amd|radeon|nvidia/i.test(gpu)) arch = 'x64'
+            else if (/apple m\d/i.test(gpu)) arch = 'arm64'
+          } catch {}
+        }
+        return { os, arch }
+      }
+
+      detect().then(({ os, arch }) => {
+        // Unknown Mac chip → Apple Silicon (every new Mac since 2021). Linux builds are x64 only:
+        // ARM Linux gets the full list, like phones.
+        const key =
+          os === 'win' ? 'win' : os === 'linux' ? (arch === 'arm64' ? null : 'linux-x64') : os === 'mac' ? 'mac-' + (arch || 'arm64') : null
+        document.querySelectorAll('[data-download]').forEach((group) => {
+          const primary = group.querySelector('[data-dl-primary]')
+          if (!key) {
+            // Phones, tablets and ARM Linux: no build for this device, so point at the full list.
+            primary.href = LATEST
+            group.querySelector('[data-dl-title]').textContent = 'Get L10nKit'
+            group.querySelector('[data-dl-label]').textContent = 'macOS · Windows · Linux'
+            group.querySelectorAll('[data-os-icon]').forEach((svg) => svg.classList.toggle('hidden', svg.dataset.osIcon !== 'linux'))
+            return
+          }
+          const [title, label, file, icon] = BUILDS[key]
+          primary.href = 'https://github.com/' + REPO + '/releases/latest/download/' + file
+          group.querySelector('[data-dl-title]').textContent = title
+          group.querySelector('[data-dl-label]').textContent = label
+          group.querySelectorAll('[data-os-icon]').forEach((svg) => svg.classList.toggle('hidden', svg.dataset.osIcon !== icon))
+          const exact = os === 'win' || arch ? key : null
+          if (exact) group.querySelector('[data-build="' + exact + '"] [data-dl-yours]').classList.remove('hidden')
+        })
+        const hint = document.querySelector('[data-dl-hint]')
+        if (!hint) return
+        const names = { win: 'Windows', linux: 'Linux', mac: 'Mac' }
+        if (!key) hint.textContent = 'L10nKit is a desktop app for macOS, Windows & Linux (x64) · free & open source'
+        else if (os === 'mac' && arch) hint.textContent = 'Detected an ' + (arch === 'arm64' ? 'Apple Silicon' : 'Intel') + ' Mac · not right? use ▾ · free & open source'
+        else hint.textContent = 'Detected ' + names[os] + ' · other platforms and formats in ▾ · free & open source'
+      })
+
+      // Disclosure dropdown: plain links you can Tab through; Esc or clicking outside closes it.
+      document.querySelectorAll('[data-download]').forEach((group) => {
+        const toggle = group.querySelector('[data-dl-toggle]')
+        const menu = group.querySelector('[data-dl-menu]')
+        const chevron = group.querySelector('[data-dl-chevron]')
+        const setOpen = (open) => {
+          menu.hidden = !open
+          toggle.setAttribute('aria-expanded', String(open))
+          chevron.style.rotate = open ? '180deg' : ''
+        }
+        toggle.addEventListener('click', () => setOpen(menu.hidden))
+        group.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape' && !menu.hidden) {
+            setOpen(false)
+            toggle.focus()
+          }
+        })
+        document.addEventListener('click', (e) => {
+          if (!menu.hidden && !group.contains(e.target)) setOpen(false)
+        })
+        group.addEventListener('focusout', (e) => {
+          if (!menu.hidden && e.relatedTarget && !group.contains(e.relatedTarget)) setOpen(false)
+        })
+        menu.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => setOpen(false)))
+      })
+      document.querySelectorAll('[data-copy]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText(btn.dataset.copy)
+            btn.textContent = 'Copied'
+          } catch {
+            btn.textContent = 'Press ⌘C'
+          }
+          setTimeout(() => (btn.textContent = 'Copy'), 1600)
+        })
+      })
+
+      // ---- Light / dark toggle (remembered); follows the system until you choose ----
+      const themeBtn = document.querySelector('[data-theme-toggle]')
+      const syncThemeLabel = () => {
+        const dark = document.documentElement.classList.contains('dark')
+        themeBtn?.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme')
+      }
+      syncThemeLabel()
+      themeBtn?.addEventListener('click', () => {
+        const dark = !document.documentElement.classList.contains('dark')
+        document.documentElement.classList.toggle('dark', dark)
+        try {
+          localStorage.setItem('theme', dark ? 'dark' : 'light')
+        } catch {}
+        syncThemeLabel()
+      })
+      matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+        let saved = null
+        try {
+          saved = localStorage.getItem('theme')
+        } catch {}
+        if (!saved) {
+          document.documentElement.classList.toggle('dark', e.matches)
+          syncThemeLabel()
+        }
+      })
+    </script>
+  </body>
+</html>

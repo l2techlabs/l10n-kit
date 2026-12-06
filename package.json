@@ -12,7 +12,11 @@
     "lint": "npm run lint -w apps/desktop --",
     "typecheck": "npm run typecheck -w apps/desktop",
     "test": "npm test -w apps/desktop",
-    "check-version": "node scripts/check-version.mjs"
+    "check-version": "node scripts/check-version.mjs",
+    "build:site": "tailwindcss -i docs/site.src.css -o docs/site.css --minify"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5"
   },
   "engines": { "node": ">=22.12" }
 }

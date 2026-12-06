@@ -1,0 +1,27 @@
+/* Source for docs/site.css (the website's stylesheet). Rebuild with: npm run build:site */
+@import 'tailwindcss' source(none);
+@source './index.html';
+
+/* Theme: the <html> element gets .dark (system setting, or the toggle's saved choice). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'SF Mono', ui-monospace, Menlo, monospace;
+  /* Blue scale matched to the app icon (gradient #3f7dff → #1b2f9e, hue ~263–268). */
+  --color-brand-50: #eff5ff;
+  --color-brand-200: #bdd5ff;
+  --color-brand-300: #91b7fe;
+  --color-brand-400: #6398fd;
+  --color-brand-500: #3f7dff;
+  --color-brand-600: #2b58d6;
+  --color-brand-700: #1b2f9e;
+  --color-brand-900: #101e5b;
+  --color-brand-950: #050c29;
+}
+
+@utility glass {
+  background: rgb(255 255 255 / 0.08);
+  border: 1px solid rgb(255 255 255 / 0.16);
+  backdrop-filter: blur(14px);
+}
