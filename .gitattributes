@@ -1,0 +1,4 @@
+# Keep LF line endings everywhere, including Windows checkouts.
+* text=auto eol=lf
+# Test fixtures are compared byte for byte: never convert them.
+fixtures/** -text
