@@ -1,0 +1,24 @@
+[package]
+name = "l10nkit-ai"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[dependencies]
+futures-util = "0.3.34"
+l10nkit-core = { path = "../core" }
+# rustls: pure-Rust TLS with the OS certificate verifier (no OpenSSL to bundle).
+# json: request/response bodies. http2: providers negotiate it over ALPN.
+reqwest = { version = "0.13.5", default-features = false, features = ["rustls", "json", "http2"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+tokio = { version = "1.54.1", features = ["macros", "time"] }
+tokio-util = "0.7.20"
+
+[dev-dependencies]
+tokio = { version = "1.54.1", features = ["macros", "rt-multi-thread", "time"] }
+wiremock = "0.6.5"
+
+[lints]
+workspace = true

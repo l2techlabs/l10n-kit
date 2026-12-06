@@ -1,0 +1,5 @@
+{
+  "@@locale": "zh_Hans",
+  "greeting": "你好，{userName}！",
+  "itemCount": "{count, plural, other{{count} 个项目}}"
+}

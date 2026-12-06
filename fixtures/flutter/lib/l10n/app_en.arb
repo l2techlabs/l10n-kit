@@ -1,0 +1,67 @@
+{
+  "@@locale": "en",
+  "appTitle": "L10nKit Demo",
+  "@appTitle": {
+    "description": "The application title"
+  },
+  "greeting": "Hello, {userName}!",
+  "@greeting": {
+    "description": "Greeting on the home screen",
+    "placeholders": {
+      "userName": {
+        "type": "String",
+        "example": "Bob"
+      }
+    }
+  },
+  "shareMessage": "{sender} shared {item}",
+  "@shareMessage": {
+    "placeholders": {
+      "sender": {
+        "type": "String"
+      },
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "priceLabel": "Price: {price}",
+  "@priceLabel": {
+    "placeholders": {
+      "price": {
+        "type": "double",
+        "format": "currency",
+        "optionalParameters": {
+          "decimalDigits": 2
+        }
+      }
+    }
+  },
+  "itemCount": "{count, plural, =0{No items} =1{One item} other{{count} items}}",
+  "@itemCount": {
+    "description": "Number of items in the cart",
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "pronoun": "{gender, select, male{he} female{she} other{they}}",
+  "@pronoun": {
+    "placeholders": {
+      "gender": {
+        "type": "String"
+      }
+    }
+  },
+  "cartSummary": "You have {count, plural, one{# item} other{# items}} in your cart",
+  "@cartSummary": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "emoji": "Party time 🎉",
+  "quote": "Don't say \"never\""
+}

@@ -1,0 +1,200 @@
+@import 'tailwindcss';
+
+/* Light and dark follow the OS. */
+@custom-variant dark (@media (prefers-color-scheme: dark));
+
+:root {
+  color-scheme: light dark;
+  --background: oklch(0.995 0 0);
+  --foreground: oklch(0.22 0.006 270);
+  --sidebar: oklch(0.972 0.002 270);
+  --panel: oklch(0.982 0.002 270);
+  --muted: oklch(0.955 0.003 270);
+  --muted-foreground: oklch(0.48 0.012 270);
+  --accent: oklch(0.945 0.004 270);
+  --border: oklch(0.9 0.004 270);
+  --input: oklch(0.86 0.006 270);
+  --ring: oklch(0.56 0.16 255);
+  --primary: oklch(0.5 0.16 255);
+  --primary-foreground: oklch(0.99 0 0);
+  --selected: oklch(0.955 0.02 255);
+  --selected-strong: oklch(0.925 0.04 255);
+  --destructive: oklch(0.53 0.2 25);
+  --destructive-foreground: oklch(0.99 0 0);
+  --chip: oklch(0.88 0.06 255);
+  --chip-foreground: oklch(0.36 0.14 255);
+  --st-missing: oklch(0.5 0.19 25);
+  --st-missing-bg: oklch(0.95 0.03 25);
+  --st-draft: oklch(0.47 0.18 300);
+  --st-draft-bg: oklch(0.95 0.03 300);
+  --st-outdated: oklch(0.47 0.11 70);
+  --st-outdated-bg: oklch(0.95 0.05 85);
+  --st-conflict: oklch(0.5 0.17 45);
+  --st-conflict-bg: oklch(0.95 0.04 50);
+  --st-reviewed: oklch(0.46 0.12 150);
+  --st-reviewed-bg: oklch(0.95 0.04 150);
+  --st-dup: oklch(0.48 0.16 350);
+  --st-dup-bg: oklch(0.95 0.03 350);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: oklch(0.19 0.004 270);
+    --foreground: oklch(0.93 0.003 270);
+    --sidebar: oklch(0.165 0.004 270);
+    --panel: oklch(0.175 0.004 270);
+    --muted: oklch(0.24 0.005 270);
+    --muted-foreground: oklch(0.72 0.01 270);
+    --accent: oklch(0.255 0.006 270);
+    --border: oklch(0.29 0.006 270);
+    --input: oklch(0.36 0.008 270);
+    --ring: oklch(0.7 0.14 255);
+    --primary: oklch(0.68 0.14 255);
+    --primary-foreground: oklch(0.16 0.02 255);
+    --selected: oklch(0.25 0.03 255);
+    --selected-strong: oklch(0.29 0.05 255);
+    --destructive: oklch(0.68 0.18 25);
+    --destructive-foreground: oklch(0.16 0.02 25);
+    --chip: oklch(0.38 0.08 255);
+    --chip-foreground: oklch(0.88 0.06 255);
+    --st-missing: oklch(0.78 0.13 25);
+    --st-missing-bg: oklch(0.3 0.06 25);
+    --st-draft: oklch(0.8 0.12 300);
+    --st-draft-bg: oklch(0.3 0.06 300);
+    --st-outdated: oklch(0.84 0.11 85);
+    --st-outdated-bg: oklch(0.3 0.05 85);
+    --st-conflict: oklch(0.8 0.13 50);
+    --st-conflict-bg: oklch(0.31 0.06 50);
+    --st-reviewed: oklch(0.8 0.12 150);
+    --st-reviewed-bg: oklch(0.29 0.05 150);
+    --st-dup: oklch(0.8 0.12 350);
+    --st-dup-bg: oklch(0.3 0.06 350);
+  }
+}
+
+@theme inline {
+  --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, Roboto, 'Helvetica Neue', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
+  --color-panel: var(--panel);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-selected: var(--selected);
+  --color-selected-strong: var(--selected-strong);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-chip: var(--chip);
+  --color-chip-foreground: var(--chip-foreground);
+  --color-st-missing: var(--st-missing);
+  --color-st-missing-bg: var(--st-missing-bg);
+  --color-st-draft: var(--st-draft);
+  --color-st-draft-bg: var(--st-draft-bg);
+  --color-st-outdated: var(--st-outdated);
+  --color-st-outdated-bg: var(--st-outdated-bg);
+  --color-st-conflict: var(--st-conflict);
+  --color-st-conflict-bg: var(--st-conflict-bg);
+  --color-st-reviewed: var(--st-reviewed);
+  --color-st-reviewed-bg: var(--st-reviewed-bg);
+  --color-st-dup: var(--st-dup);
+  --color-st-dup-bg: var(--st-dup-bg);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.4;
+    -webkit-font-smoothing: antialiased;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  input,
+  textarea,
+  select,
+  .cm-content,
+  .selectable {
+    user-select: text;
+    -webkit-user-select: text;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 1px;
+  }
+  button:not(:disabled) {
+    cursor: default;
+  }
+}
+
+/* Placeholder chips (table previews and the editor). */
+.ph-chip {
+  display: inline-block;
+  padding: 0 4px;
+  margin: 0 1px;
+  border-radius: 4px;
+  background: var(--chip);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--chip-foreground) 22%, transparent);
+  color: var(--chip-foreground);
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  line-height: 1.35;
+  white-space: nowrap;
+}
+
+/* CodeMirror */
+.cm-editor {
+  font-size: 13px;
+  background: var(--background);
+  border: 1px solid var(--input);
+  border-radius: 6px;
+}
+.cm-editor.cm-focused {
+  outline: 2px solid var(--ring);
+  outline-offset: 0;
+}
+.cm-editor .cm-scroller {
+  font-family: var(--font-sans);
+  line-height: 1.5;
+}
+.cm-editor .cm-content {
+  padding: 6px 2px;
+  caret-color: var(--foreground);
+}
+.cm-editor .cm-cursor {
+  border-left-color: var(--foreground);
+}
+.cm-editor .cm-selectionBackground,
+.cm-editor.cm-focused .cm-selectionBackground {
+  background: var(--selected-strong) !important;
+}
+.cm-editor .cm-placeholder {
+  color: var(--muted-foreground);
+}
+.cm-editor {
+  max-height: 240px;
+}
+.cm-editor .cm-scroller {
+  overflow: auto;
+}
+.cm-editor .cm-content {
+  min-height: 60px;
+}

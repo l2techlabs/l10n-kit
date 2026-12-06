@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting">你好，%1$s！</string>
+    <string name="share_message">%1$s 分享了 %2$s</string>
+    <plurals name="files_count">
+        <item quantity="other">%d 个文件</item>
+    </plurals>
+</resources>

@@ -1,0 +1,7 @@
+{
+  "theme": {
+    "dark": "Dark mode",
+    "light": "Light mode"
+  },
+  "share": "{sender} shared {item}"
+}

@@ -1,0 +1,45 @@
+name: Bug report
+description: Something in L10nKit doesn't work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What did you do, what did you expect, and what happened instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Import → Android → pick the res folder
+        2. Click Import
+        3. …
+  - type: dropdown
+    id: platform
+    attributes:
+      label: File format involved (if any)
+      options: [None, iOS (.xcstrings), Android (strings.xml), Kotlin Multiplatform, Flutter (.arb), JSON]
+  - type: textarea
+    id: sample
+    attributes:
+      label: A small sample file (if relevant)
+      description: Remove anything private first. A few keys that show the problem are enough.
+      render: text
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options: [macOS (Apple Silicon), macOS (Intel), Windows 11, Windows 10, Linux (x64)]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: L10nKit version
+      description: Shown in Settings → About.
+      placeholder: L10nKit 0.1.0
+    validations:
+      required: true

@@ -1,0 +1,7 @@
+{
+  "theme": {
+    "dark": "Mode sombre",
+    "light": "Mode clair"
+  },
+  "share": "{item} partagé par {sender}"
+}

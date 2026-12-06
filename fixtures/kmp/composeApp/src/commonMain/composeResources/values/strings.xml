@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">L10nKit Demo</string>
+    <!-- Greeting on the home screen -->
+    <string name="greeting">Hello, %1$s!</string>
+    <string name="share_message">%1$s shared %2$s</string>
+    <string name="new_messages">You have %1$d new messages</string>
+    <string name="quote">Don't say "never" @home?</string>
+    <string name="multiline">First line\nSecond line\twith tab ★</string>
+    <string name="terms">Terms &amp; Conditions &lt;v2&gt;</string>
+    <string name="progress">100% complete</string>
+    <string name="braces">Use {curly} braces</string>
+    <string name="emoji">Party time 🎉</string>
+    <plurals name="files_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string-array name="planets">
+        <item>Mercury ★</item>
+        <item>Venus</item>
+    </string-array>
+</resources>

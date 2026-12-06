@@ -1,0 +1,6 @@
+{
+    "app.title": "L10nKit Demo",
+    "greeting": "Hello, {name}!",
+    "files": "{count, plural, one{{count} file} other{{count} files}}",
+    "emoji": "Party time 🎉"
+}

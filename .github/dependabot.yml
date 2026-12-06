@@ -1,0 +1,50 @@
+# Keeps dependencies up to date with weekly pull requests:
+# - the pinned GitHub Actions (and their # vX.Y.Z comments)
+# - npm packages (the UI and the Tauri CLI)
+# - Cargo crates (Tauri, SQLite, HTTP and TLS)
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    groups:
+      actions:
+        patterns: ['*']
+
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # Only versions that have been out for a few days, so a bad or compromised release can be pulled first.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    ignore:
+      # @types/node must match the Node.js version L10nKit builds with (22). Bump by hand.
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+    groups:
+      dev-tools:
+        dependency-type: development
+        update-types: [minor, patch]
+      tauri-js:
+        patterns: ['@tauri-apps/*']
+
+  - package-ecosystem: cargo
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    ignore:
+      # tauri-specta and specta are release candidates pinned to an exact matching pair. Bump together by hand.
+      - dependency-name: 'tauri-specta'
+      - dependency-name: 'specta'
+      - dependency-name: 'specta-typescript'
+    groups:
+      tauri:
+        patterns: ['tauri', 'tauri-*']
+      minor-and-patch:
+        update-types: [minor, patch]

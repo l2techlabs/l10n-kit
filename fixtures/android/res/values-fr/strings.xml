@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="greeting">Bonjour, %1$s !</string>
+    <string name="share_message">%2$s partagé par %1$s</string>
+    <string name="price_label">Prix : %.2f</string>
+    <string name="progress">%d %% terminé</string>
+    <string name="discount">Économisez 50 % aujourd’hui</string>
+    <string name="quote">Ne dites pas \"jamais\"</string>
+    <string name="multiline">Première ligne\nDeuxième ligne</string>
+    <string name="styled">Bienvenue dans <b>L10nKit</b> !</string>
+    <string name="welcome_user">Bienvenue, <xliff:g id="user" example="Bob">%1$s</xliff:g> !</string>
+    <string name="emoji">C\'est la fête 🎉</string>
+    <plurals name="files_count">
+        <item quantity="one">%d fichier</item>
+        <item quantity="many">%d de fichiers</item>
+        <item quantity="other">%d fichiers</item>
+    </plurals>
+    <string-array name="planets">
+        <item>Mercure</item>
+        <item>Vénus</item>
+    </string-array>
+</resources>

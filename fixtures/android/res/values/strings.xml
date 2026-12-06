@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <string name="app_name" translatable="false">L10nKit Demo</string>
+    <!-- Greeting on the home screen -->
+    <string name="greeting">Hello, %1$s!</string>
+    <string name="share_message">%1$s shared %2$s</string>
+    <string name="price_label">Price: %.2f</string>
+    <string name="progress">%d%% complete</string>
+    <string name="discount">Save 50% today</string>
+    <string name="quote">Don\'t say \"never\"</string>
+    <string name="handle">\@username</string>
+    <string name="multiline">First line\nSecond line</string>
+    <string name="terms">Terms &amp; Conditions &lt;v2&gt;</string>
+    <string name="cdata"><![CDATA[<b>Bold</b> text]]></string>
+    <string name="styled">Welcome to <b>L10nKit</b>!</string>
+    <string name="welcome_user">Welcome, <xliff:g id="user" example="Bob">%1$s</xliff:g>!</string>
+    <string name="padded">"  padded  "</string>
+    <string name="braces">Use {curly} braces</string>
+    <string name="emoji">Party time 🎉</string>
+    <string name="url" formatted="false" tools:ignore="TypographyDashes">100% -- see %s</string>
+
+    <!-- Counts -->
+    <!-- Number of files in a folder -->
+    <plurals name="files_count">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <string-array name="planets">
+        <item>Mercury</item>
+        <item>Venus</item>
+    </string-array>
+</resources>

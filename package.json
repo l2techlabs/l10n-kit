@@ -1,0 +1,18 @@
+{
+  "name": "l10n-kit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first localization manager for mobile teams",
+  "license": "MIT",
+  "workspaces": ["apps/desktop"],
+  "scripts": {
+    "dev": "npm run tauri -w apps/desktop -- dev",
+    "tauri": "npm run tauri -w apps/desktop --",
+    "build": "npm run build -w apps/desktop",
+    "lint": "npm run lint -w apps/desktop --",
+    "typecheck": "npm run typecheck -w apps/desktop",
+    "test": "npm test -w apps/desktop",
+    "check-version": "node scripts/check-version.mjs"
+  },
+  "engines": { "node": ">=22.12" }
+}

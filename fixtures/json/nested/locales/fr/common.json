@@ -1,0 +1,10 @@
+{
+  "app": {
+    "title": "Démo L10nKit",
+    "greeting": "Bonjour, {userName} !"
+  },
+  "cart": {
+    "items": "{count, plural, =0{Aucun article} one{{count} article} many{{count} d'articles} other{{count} articles}}"
+  },
+  "emoji": "C'est la fête 🎉"
+}

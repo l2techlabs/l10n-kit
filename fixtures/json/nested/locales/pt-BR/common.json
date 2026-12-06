@@ -1,0 +1,8 @@
+{
+  "app": {
+    "greeting": "Olá, {userName}!"
+  },
+  "cart": {
+    "items": "{count, plural, one{{count} item} other{{count} itens}}"
+  }
+}

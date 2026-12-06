@@ -1,0 +1,6 @@
+{
+  "@@locale": "pt_BR",
+  "appTitle": "Demonstração L10nKit",
+  "greeting": "Olá, {userName}!",
+  "itemCount": "{count, plural, =0{Nenhum item} one{{count} item} other{{count} itens}}"
+}

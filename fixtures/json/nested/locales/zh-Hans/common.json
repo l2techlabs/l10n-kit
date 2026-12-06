@@ -1,0 +1,5 @@
+{
+  "app": {
+    "greeting": "你好，{userName}！"
+  }
+}

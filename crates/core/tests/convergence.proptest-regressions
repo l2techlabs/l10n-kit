@@ -1,0 +1,9 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc d3e55da846a75b282f1dbd8c411120919b9f6a6f769e49cb8fcb0dcf014dde40 # shrinks to ops = [Clear { d: 0, k: 0, l: 0 }, Flush { d: 0 }, Deliver { from: 0, to: 1, partial: true }]
+cc 80e945c09aa7aebca798aecd8e1384b91c9ebad5117a98911ccd5c8530e60169 # shrinks to ops = [Edit { d: 0, k: 0, l: 0, v: 0 }, Flush { d: 0 }, Edit { d: 0, k: 0, l: 0, v: 1 }, Deliver { from: 0, to: 1, partial: true }, Flush { d: 0 }, Edit { d: 0, k: 0, l: 0, v: 2 }, Coalesce { d: 0 }]
+cc ea2a583a9e758ee2f7ac2b847a26086c91f206c9a25e0776adfd5c5967563849 # shrinks to ops = [Edit { d: 2, k: 1, l: 0, v: 0 }, Flush { d: 2 }, AddKey { d: 2, k: 0 }, Deliver { from: 2, to: 0, partial: true }, Flush { d: 2 }, Edit { d: 2, k: 0, l: 0, v: 0 }, Coalesce { d: 2 }, Deliver { from: 0, to: 2, partial: false }]

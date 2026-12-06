@@ -1,0 +1,8 @@
+{
+  "app": {
+    "greeting": "مرحبًا، {userName}!"
+  },
+  "cart": {
+    "items": "{count, plural, zero{لا عناصر} one{عنصر واحد} two{عنصران} few{{count} عناصر} many{{count} عنصرًا} other{{count} عنصر}}"
+  }
+}

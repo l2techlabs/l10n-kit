@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="greeting">Bonjour, %1$s !</string>
+    <string name="share_message">%2$s partagé par %1$s</string>
+    <string name="new_messages">Vous avez %1$d nouveaux messages</string>
+    <string name="quote">Ne dites pas « jamais » à l'accueil ?</string>
+    <string name="emoji">C'est la fête 🎉</string>
+    <plurals name="files_count">
+        <item quantity="one">%1$d fichier</item>
+        <item quantity="many">%1$d de fichiers</item>
+        <item quantity="other">%1$d fichiers</item>
+    </plurals>
+</resources>

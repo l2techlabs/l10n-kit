@@ -1,0 +1,5 @@
+{
+    "app.title": "Demonstração L10nKit",
+    "greeting": "Olá, {name}!",
+    "files": "{count, plural, one{{count} arquivo} other{{count} arquivos}}"
+}
