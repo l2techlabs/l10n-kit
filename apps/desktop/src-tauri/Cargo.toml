@@ -44,4 +44,4 @@ tempfile = "3.27.0"
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 wiremock = "0.6"
 # Compares XLSX files by content (the zip headers record the OS that wrote them).
-zip = "9.9"
+zip = { version = "9.9", default-features = false, features = ["deflate"] }
